@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 
@@ -67,7 +68,10 @@ public final class AdminService {
     private static final ArrayDeque<JsonObject> RECENT_ALERTS = new ArrayDeque<>();
     private static MinecraftServer server;
 
-    public static boolean isAdmin(ServerPlayer p) { return p.hasPermissions(ACConfig.ADMIN_PERMISSION.get()); }
+    /** Only players on the server's operator list (ops.json / the /op command) can use the admin panel. */
+    public static boolean isAdmin(ServerPlayer p) {
+        return p.server != null && p.server.getPlayerList().isOp(p.getGameProfile());
+    }
 
     public static void onServerStart(MinecraftServer s) {
         server = s;
@@ -145,7 +149,13 @@ public final class AdminService {
         if (tick % 10 == 0) {
             for (ServerPlayer a : s.getPlayerList().getPlayers()) {
                 Set<String> esp = ESP.get(a.getUUID());
-                if (esp != null && !esp.isEmpty() && isAdmin(a)) sendEsp(a, esp, tick % 40 == 0);
+                if (esp == null || esp.isEmpty()) continue;
+                if (isAdmin(a)) sendEsp(a, esp, tick % 40 == 0);
+                else revokePanel(a); // lost op while using the panel
+            }
+            for (UUID id : new ArrayList<>(VANISHED)) {
+                ServerPlayer v = s.getPlayerList().getPlayer(id);
+                if (v != null && !isAdmin(v)) { VANISHED.remove(id); GOD.remove(id); v.setInvisible(false); }
             }
         }
         if (tick % 1200 == 0) {
@@ -178,11 +188,20 @@ public final class AdminService {
 
     // ------------------------------------------------------------------ actions
 
+    /** Closes the panel and clears ESP on a player who is no longer an operator. */
+    static void revokePanel(ServerPlayer p) {
+        ESP.remove(p.getUUID());
+        JsonObject c = new JsonObject();
+        c.addProperty("t", "close");
+        GuardNet.send(p, c);
+    }
+
     static void handle(ServerPlayer p, JsonObject o) {
         String a = str(o, "a");
         if (a.equals("hello")) { hello(p, o); return; }
         if (!isAdmin(p)) {
-            if (a.equals("open")) p.displayClientMessage(Component.literal("Only staff can open the admin panel.").withStyle(ChatFormatting.RED), true);
+            if (a.equals("open")) p.displayClientMessage(Component.literal("Only operators can open the admin panel.").withStyle(ChatFormatting.RED), true);
+            else revokePanel(p);
             return;
         }
         ServerPlayer t = target(o);
@@ -459,6 +478,16 @@ public final class AdminService {
             bases.add(j);
         }
         o.add("bases", bases);
+
+        JsonArray ruins = new JsonArray();
+        String here = admin.level().dimension().location().toString();
+        for (JsonElement e : RuinList.get()) {
+            JsonObject j = e.getAsJsonObject().deepCopy();
+            j.addProperty("dist", here.equals(j.get("dim").getAsString())
+                    ? (int) Math.sqrt(admin.distanceToSqr(j.get("x").getAsInt(), j.get("y").getAsInt(), j.get("z").getAsInt())) : -1);
+            ruins.add(j);
+        }
+        o.add("ruins", ruins);
 
         JsonArray alerts = new JsonArray();
         synchronized (AdminService.class) { RECENT_ALERTS.forEach(alerts::add); }

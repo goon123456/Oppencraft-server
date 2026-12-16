@@ -129,6 +129,11 @@ public final class GuardMod {
                 }
             }
             case "esp" -> EspState.update(o);
+            case "close" -> {
+                wantOpenUntil = 0;
+                EspState.clear();
+                if (mc.screen instanceof AdminScreen) mc.setScreen(null);
+            }
             default -> { }
         }
     }

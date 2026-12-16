@@ -52,7 +52,7 @@ public final class AdminEvents {
             if (e.getEntity() instanceof ServerPlayer p && AdminService.GOD.contains(p.getUUID())) e.setCanceled(true);
         });
         bus.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(
-                Commands.literal("admin").requires(s -> s.hasPermission(ACConfig.ADMIN_PERMISSION.get())).executes(c -> {
+                Commands.literal("admin").requires(s -> s.getPlayer() != null && AdminService.isAdmin(s.getPlayer())).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     JsonObject o = new JsonObject();
                     o.addProperty("t", "open");

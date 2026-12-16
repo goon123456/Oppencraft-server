@@ -51,7 +51,6 @@ public final class ACConfig {
     public static final ModConfigSpec.BooleanValue CHECK_BOTS;
 
     // admin panel
-    public static final ModConfigSpec.IntValue ADMIN_PERMISSION;
     public static final ModConfigSpec.BooleanValue REQUIRE_GUARD;
     public static final ModConfigSpec.IntValue WARN_LIMIT;
     public static final ModConfigSpec.IntValue WARN_BAN_MINUTES;
@@ -138,8 +137,6 @@ public final class ACConfig {
         b.pop();
 
         b.comment("Admin panel (/admin or Right Shift with the Oppencraft Guard mod)").push("admin");
-        ADMIN_PERMISSION = b.comment("Permission level needed to use the admin panel (3 = most operators, 4 = owner).")
-                .defineInRange("adminPermissionLevel", 3, 1, 4);
         REQUIRE_GUARD = b.comment("Kick players whose game does not answer as the Oppencraft Guard mod (it gives the hardware id).")
                 .define("requireGuardMod", true);
         WARN_LIMIT = b.comment("Warnings before an automatic temporary ban. 0 = never ban automatically.")

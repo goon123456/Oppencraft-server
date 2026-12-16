@@ -25,10 +25,11 @@ import com.oppencraft.guard.GuardMod;
 public final class AdminScreen extends Screen {
     private static final int BG = 0xE0101418, PANEL = 0xF01A2027, ROW = 0xFF2A3542, ROWBG = 0xFF1F262E, ROW_SEL = 0xFF2E5A3A, ACCENT = 0xFF3DDC84;
     private static final int TEXT = 0xFFE6E6E6, DIM = 0xFF9AA4AE, RED = 0xFFFF5555, YELLOW = 0xFFFFD25A;
-    private static final String[] TABS = {"Players", "Bases", "Alerts", "Bans", "Tools", "ESP"};
+    private static final String[] TABS = {"Players", "Bases", "Ruins", "Alerts", "Bans", "Tools", "ESP"};
 
     // remembered between refreshes and between openings
     private static String tab = "Players";
+    private static String ruinFilter = "all";
     private static String selected = "";
     private static String reason = "", duration = "1d", broadcast = "", baseLabel = "";
     private static boolean banIp = true, banHwid = true;
@@ -89,6 +90,7 @@ public final class AdminScreen extends Screen {
         switch (tab) {
             case "Players" -> players();
             case "Bases" -> bases();
+            case "Ruins" -> ruins();
             case "Alerts" -> alerts();
             case "Bans" -> bans();
             case "Tools" -> tools();
@@ -222,6 +224,67 @@ public final class AdminScreen extends Screen {
         addRenderableWidget(lb);
     }
 
+    private static final String[][] RUIN_TYPES = {
+            {"all", "All"}, {"city", "City"}, {"town", "Towns"}, {"base", "Bases"}, {"bunker", "Bunkers"},
+            {"gas_station", "Gas"}, {"radio_tower", "Radio"}, {"crashed_plane", "Planes"}, {"farm", "Farms"}};
+
+    private static String ruinTypeName(String type) {
+        return switch (type) {
+            case "city" -> "City"; case "town" -> "Town"; case "base" -> "Military base"; case "bunker" -> "Bunker";
+            case "gas_station" -> "Gas station"; case "radio_tower" -> "Radio tower"; case "crashed_plane" -> "Crashed plane";
+            case "farm" -> "Farm"; default -> type;
+        };
+    }
+
+    private static int ruinTypeOrder(String type) {
+        for (int i = 0; i < RUIN_TYPES.length; i++) if (RUIN_TYPES[i][0].equals(type)) return i;
+        return RUIN_TYPES.length;
+    }
+
+    private void ruins() {
+        JsonArray all = arr("ruins");
+        // type filter buttons
+        int bx = cx;
+        for (String[] t : RUIN_TYPES) {
+            int n = 0;
+            for (var e : all) if (t[0].equals("all") || t[0].equals(e.getAsJsonObject().get("type").getAsString())) n++;
+            if (n == 0) continue;
+            String lbl = t[1];
+            int w = font.width(lbl) + 10;
+            if (bx + w > cx + cw) break;
+            final String key = t[0];
+            addRenderableWidget(new Flat(bx, cy, w, 16, () -> lbl, () -> ruinFilter.equals(key) ? 1 : 0, b -> {
+                ruinFilter = key; scroll = 0; rebuildWidgets();
+            }));
+            bx += w + 3;
+        }
+        java.util.List<JsonObject> rs = new java.util.ArrayList<>();
+        for (var e : all) {
+            JsonObject r = e.getAsJsonObject();
+            if (ruinFilter.equals("all") || ruinFilter.equals(r.get("type").getAsString())) rs.add(r);
+        }
+        rs.sort(java.util.Comparator.comparingInt((JsonObject r) -> ruinTypeOrder(r.get("type").getAsString()))
+                .thenComparing(r -> r.get("name").getAsString()));
+        if (all.isEmpty()) { text(cx, cy + 22, "No ruin list on the server (config/oppencraft-ruins.json).", DIM); return; }
+        int rowH = 26, top = cy + 20;
+        int visible = Math.max(1, (ch - 22) / rowH);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, rs.size() - visible)));
+        for (int i = scroll; i < rs.size() && i - scroll < visible; i++) {
+            JsonObject r = rs.get(i);
+            int y = top + (i - scroll) * rowH;
+            rect(cx, y, cx + cw, y + rowH - 3, ROWBG);
+            boolean rad = r.get("radiated").getAsBoolean();
+            int dist = r.get("dist").getAsInt();
+            text(cx + 4, y + 2, r.get("name").getAsString() + (rad ? "  [radiation]" : ""), rad ? YELLOW : TEXT);
+            text(cx + 4, y + 12, ruinTypeName(r.get("type").getAsString()) + "  -  " + r.get("x").getAsInt() + " " + r.get("y").getAsInt() + " " + r.get("z").getAsInt()
+                    + "  -  " + r.get("buildings").getAsInt() + (r.get("buildings").getAsInt() == 1 ? " building, " : " buildings, ")
+                    + r.get("loot").getAsInt() + " loot"
+                    + (dist >= 0 ? "  -  " + dist + " m" : ""), DIM);
+            addRenderableWidget(new Flat(cx + cw - 44, y + 3, 40, 17, () -> "TP", () -> 2, bt ->
+                    GuardMod.action("tp_pos", "dim", r.get("dim").getAsString(), "x", r.get("x").getAsInt(), "y", r.get("y").getAsInt(), "z", r.get("z").getAsInt())));
+        }
+    }
+
     private void alerts() {
         JsonArray as = arr("alerts");
         if (as.isEmpty()) { text(cx, cy, "No anticheat warnings since the server started.", DIM); return; }
@@ -325,7 +388,7 @@ public final class AdminScreen extends Screen {
         g.fill(wx, wy + 18, wx + ww, wy + 19, ACCENT);
         g.drawString(font, "OPPENCRAFT ADMIN", wx + 6, wy + 5, ACCENT, false);
         int online = arr("players").size();
-        String right = online + " online  |  " + arr("bases").size() + " bases  |  " + arr("alerts").size() + " alerts";
+        String right = online + " online  |  " + arr("bases").size() + " bases  |  " + arr("ruins").size() + " ruins  |  " + arr("alerts").size() + " alerts";
         g.drawString(font, right, wx + ww - font.width(right) - 6, wy + 5, DIM, false);
         g.fill(cx - 3, cy - 2, cx + cw + 2, cy + ch + 2, PANEL);
         for (int[] r : rects) g.fill(r[0], r[1], r[2], r[3], r[4]);          // row backgrounds under the buttons

@@ -1,0 +1,312 @@
+[
+ {
+  "name": "Base East (ridge)",
+  "type": "base",
+  "x": 7680,
+  "y": 99,
+  "z": 1504,
+  "buildings": 4,
+  "loot_containers": 26,
+  "radiated": false
+ },
+ {
+  "name": "Base North (mountain foothills)",
+  "type": "base",
+  "x": 2912,
+  "y": 129,
+  "z": -9152,
+  "buildings": 4,
+  "loot_containers": 21,
+  "radiated": false
+ },
+ {
+  "name": "Base South-West",
+  "type": "base",
+  "x": -7624,
+  "y": 80,
+  "z": 7624,
+  "buildings": 4,
+  "loot_containers": 21,
+  "radiated": false
+ },
+ {
+  "name": "Bunker 1",
+  "type": "bunker",
+  "x": 7781,
+  "y": 79,
+  "z": 9532,
+  "buildings": 1,
+  "loot_containers": 7,
+  "radiated": false
+ },
+ {
+  "name": "Bunker 2",
+  "type": "bunker",
+  "x": -6657,
+  "y": 98,
+  "z": -7644,
+  "buildings": 1,
+  "loot_containers": 7,
+  "radiated": false
+ },
+ {
+  "name": "Bunker 3",
+  "type": "bunker",
+  "x": 9007,
+  "y": 78,
+  "z": 7153,
+  "buildings": 1,
+  "loot_containers": 7,
+  "radiated": true
+ },
+ {
+  "name": "Bunker 4",
+  "type": "bunker",
+  "x": 8403,
+  "y": 81,
+  "z": 4613,
+  "buildings": 1,
+  "loot_containers": 7,
+  "radiated": false
+ },
+ {
+  "name": "Bunker 5",
+  "type": "bunker",
+  "x": 4073,
+  "y": 77,
+  "z": 10047,
+  "buildings": 1,
+  "loot_containers": 7,
+  "radiated": false
+ },
+ {
+  "name": "Bunker 6",
+  "type": "bunker",
+  "x": 7589,
+  "y": 97,
+  "z": -6520,
+  "buildings": 1,
+  "loot_containers": 7,
+  "radiated": false
+ },
+ {
+  "name": "City",
+  "type": "city",
+  "x": 6450,
+  "y": 73,
+  "z": 6700,
+  "buildings": 44,
+  "loot_containers": 402,
+  "radiated": false
+ },
+ {
+  "name": "Crashed plane (north-east)",
+  "type": "crashed_plane",
+  "x": 8600,
+  "y": 109,
+  "z": -8288,
+  "buildings": 1,
+  "loot_containers": 6,
+  "radiated": false
+ },
+ {
+  "name": "Crashed plane (plains)",
+  "type": "crashed_plane",
+  "x": -1304,
+  "y": 68,
+  "z": 192,
+  "buildings": 1,
+  "loot_containers": 6,
+  "radiated": false
+ },
+ {
+  "name": "Crashed plane (wasteland)",
+  "type": "crashed_plane",
+  "x": 5216,
+  "y": 76,
+  "z": 8840,
+  "buildings": 1,
+  "loot_containers": 6,
+  "radiated": false
+ },
+ {
+  "name": "Farm (north)",
+  "type": "farm",
+  "x": -216,
+  "y": 91,
+  "z": -7120,
+  "buildings": 1,
+  "loot_containers": 4,
+  "radiated": false
+ },
+ {
+  "name": "Farm (plains south)",
+  "type": "farm",
+  "x": 216,
+  "y": 69,
+  "z": 3912,
+  "buildings": 1,
+  "loot_containers": 4,
+  "radiated": false
+ },
+ {
+  "name": "Farm (plains west)",
+  "type": "farm",
+  "x": -3904,
+  "y": 68,
+  "z": 304,
+  "buildings": 1,
+  "loot_containers": 4,
+  "radiated": false
+ },
+ {
+  "name": "Gas station (north-west)",
+  "type": "gas_station",
+  "x": -6272,
+  "y": 97,
+  "z": -4440,
+  "buildings": 1,
+  "loot_containers": 3,
+  "radiated": false
+ },
+ {
+  "name": "Gas station (plains south-east)",
+  "type": "gas_station",
+  "x": 3336,
+  "y": 71,
+  "z": 2264,
+  "buildings": 1,
+  "loot_containers": 3,
+  "radiated": false
+ },
+ {
+  "name": "Gas station (plains west)",
+  "type": "gas_station",
+  "x": -2944,
+  "y": 72,
+  "z": -1624,
+  "buildings": 2,
+  "loot_containers": 5,
+  "radiated": false
+ },
+ {
+  "name": "Gas station (south)",
+  "type": "gas_station",
+  "x": -1768,
+  "y": 71,
+  "z": 8416,
+  "buildings": 2,
+  "loot_containers": 5,
+  "radiated": false
+ },
+ {
+  "name": "Radio tower 1",
+  "type": "radio_tower",
+  "x": -9688,
+  "y": 116,
+  "z": -6776,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Radio tower 2",
+  "type": "radio_tower",
+  "x": -9800,
+  "y": 127,
+  "z": -3544,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Radio tower 3",
+  "type": "radio_tower",
+  "x": 696,
+  "y": 109,
+  "z": -2352,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Radio tower 4",
+  "type": "radio_tower",
+  "x": -5576,
+  "y": 99,
+  "z": -1000,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Radio tower 5",
+  "type": "radio_tower",
+  "x": -4024,
+  "y": 97,
+  "z": 2992,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Town 1 (east of spawn, by the river)",
+  "type": "town",
+  "x": 1600,
+  "y": 69,
+  "z": 216,
+  "buildings": 19,
+  "loot_containers": 46,
+  "radiated": false
+ },
+ {
+  "name": "Town 2 (north-west taiga, by the lake)",
+  "type": "town",
+  "x": -5272,
+  "y": 87,
+  "z": -5088,
+  "buildings": 18,
+  "loot_containers": 40,
+  "radiated": false
+ },
+ {
+  "name": "Town 3 (north-east)",
+  "type": "town",
+  "x": 4752,
+  "y": 80,
+  "z": -6048,
+  "buildings": 17,
+  "loot_containers": 46,
+  "radiated": false
+ },
+ {
+  "name": "Town 4 (south-west forests)",
+  "type": "town",
+  "x": -3976,
+  "y": 88,
+  "z": 6736,
+  "buildings": 19,
+  "loot_containers": 45,
+  "radiated": false
+ },
+ {
+  "name": "Town 5 (west)",
+  "type": "town",
+  "x": -6960,
+  "y": 92,
+  "z": 1920,
+  "buildings": 18,
+  "loot_containers": 41,
+  "radiated": false
+ },
+ {
+  "name": "Town 6 (south, by the river)",
+  "type": "town",
+  "x": 576,
+  "y": 71,
+  "z": 6552,
+  "buildings": 19,
+  "loot_containers": 64,
+  "radiated": false
+ }
+]
