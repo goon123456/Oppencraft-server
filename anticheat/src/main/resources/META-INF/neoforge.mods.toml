@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All rights reserved"
+
+[[mods]]
+modId="oppencraft_anticheat"
+version="1.0.0"
+displayName="Oppencraft Anticheat"
+authors="Oppencraft"
+# Server-side only: players do not need this mod.
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Server-side anticheat built for Oppencraft: movement, combat, mining, x-ray hiding, TaCZ gun and loot-container protection.
+Knows about TaCZ, Create contraptions and Sable/Aeronautics ships so it does not flag them.
+'''
+
+[[mixins]]
+config="oppencraft_anticheat.mixins.json"
+
+[[dependencies.oppencraft_anticheat]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.oppencraft_anticheat]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.oppencraft_anticheat]]
+modId="tacz"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="SERVER"

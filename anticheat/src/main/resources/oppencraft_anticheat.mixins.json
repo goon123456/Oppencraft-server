@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.oppencraft.anticheat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.oppencraft.anticheat.mixin.ACMixinPlugin",
+  "mixins": [
+    "ServerGamePacketListenerMixin",
+    "ServerCommonSendMixin",
+    "ChunkPacketDataMixin",
+    "PlayerChunkSenderMixin",
+    "ServerLevelMixin",
+    "FishingHookAccessor",
+    "TaczShootMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
