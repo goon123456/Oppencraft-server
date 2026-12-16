@@ -226,13 +226,14 @@ public final class AdminScreen extends Screen {
 
     private static final String[][] RUIN_TYPES = {
             {"all", "All"}, {"city", "City"}, {"town", "Towns"}, {"base", "Bases"}, {"bunker", "Bunkers"},
-            {"gas_station", "Gas"}, {"radio_tower", "Radio"}, {"crashed_plane", "Planes"}, {"farm", "Farms"}};
+            {"gas_station", "Gas"}, {"radio_tower", "Radio"}, {"crashed_plane", "Planes"}, {"farm", "Farms"},
+            {"substation", "Power"}, {"bridge", "Bridges"}};
 
     private static String ruinTypeName(String type) {
         return switch (type) {
             case "city" -> "City"; case "town" -> "Town"; case "base" -> "Military base"; case "bunker" -> "Bunker";
             case "gas_station" -> "Gas station"; case "radio_tower" -> "Radio tower"; case "crashed_plane" -> "Crashed plane";
-            case "farm" -> "Farm"; default -> type;
+            case "farm" -> "Farm"; case "substation" -> "Substation"; case "bridge" -> "Bridge"; default -> type;
         };
     }
 

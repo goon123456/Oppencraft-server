@@ -308,5 +308,135 @@
   "buildings": 19,
   "loot_containers": 64,
   "radiated": false
+ },
+ {
+  "name": "Substation (Base East)",
+  "type": "substation",
+  "x": 7960,
+  "y": 105,
+  "z": 1548,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Base North)",
+  "type": "substation",
+  "x": 3182,
+  "y": 122,
+  "z": -9239,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Base South-West)",
+  "type": "substation",
+  "x": -7292,
+  "y": 85,
+  "z": 7624,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (City)",
+  "type": "substation",
+  "x": 6003,
+  "y": 77,
+  "z": 6770,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Town 1)",
+  "type": "substation",
+  "x": 1170,
+  "y": 69,
+  "z": 355,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Town 2)",
+  "type": "substation",
+  "x": -4901,
+  "y": 96,
+  "z": -4717,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Town 3)",
+  "type": "substation",
+  "x": 4347,
+  "y": 84,
+  "z": -6341,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Town 4)",
+  "type": "substation",
+  "x": -4130,
+  "y": 96,
+  "z": 6260,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Town 5)",
+  "type": "substation",
+  "x": -6364,
+  "y": 106,
+  "z": 1920,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Substation (Town 6)",
+  "type": "substation",
+  "x": 957,
+  "y": 70,
+  "z": 6746,
+  "buildings": 1,
+  "loot_containers": 2,
+  "radiated": false
+ },
+ {
+  "name": "Bridge 1",
+  "type": "bridge",
+  "x": -3074,
+  "y": 70,
+  "z": 1021,
+  "buildings": 0,
+  "loot_containers": 0,
+  "radiated": false
+ },
+ {
+  "name": "Bridge 2",
+  "type": "bridge",
+  "x": 1451,
+  "y": 70,
+  "z": 6480,
+  "buildings": 0,
+  "loot_containers": 0,
+  "radiated": false
+ },
+ {
+  "name": "Bridge 3",
+  "type": "bridge",
+  "x": -1768,
+  "y": 70,
+  "z": 8704,
+  "buildings": 0,
+  "loot_containers": 0,
+  "radiated": false
  }
 ]
