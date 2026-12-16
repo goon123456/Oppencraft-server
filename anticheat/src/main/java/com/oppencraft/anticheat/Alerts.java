@@ -90,6 +90,7 @@ public final class Alerts {
             if (p.hasPermissions(perm) && !MUTED.contains(p.getUUID())) p.sendSystemMessage(msg);
         }
         AntiCheat.LOG.warn("[Anticheat] {}", plain);
+        com.oppencraft.anticheat.admin.AdminService.recordAlert(player, kind, check, vl, detail);
 
         JsonObject json = new JsonObject();
         json.addProperty("time", Instant.now().toString());

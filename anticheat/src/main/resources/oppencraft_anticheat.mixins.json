@@ -11,7 +11,8 @@
     "PlayerChunkSenderMixin",
     "ServerLevelMixin",
     "FishingHookAccessor",
-    "TaczShootMixin"
+    "TaczShootMixin",
+    "TrackedEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -50,6 +50,14 @@ public final class ACConfig {
     public static final ModConfigSpec.BooleanValue PROTECT_LOOT;
     public static final ModConfigSpec.BooleanValue CHECK_BOTS;
 
+    // admin panel
+    public static final ModConfigSpec.IntValue ADMIN_PERMISSION;
+    public static final ModConfigSpec.BooleanValue REQUIRE_GUARD;
+    public static final ModConfigSpec.IntValue WARN_LIMIT;
+    public static final ModConfigSpec.IntValue WARN_BAN_MINUTES;
+    public static final ModConfigSpec.IntValue WARN_EXPIRE_DAYS;
+    public static final ModConfigSpec.BooleanValue BASE_FINDER;
+
     // anti x-ray
     public static final ModConfigSpec.BooleanValue XRAY_ENABLED;
     public static final ModConfigSpec.BooleanValue XRAY_HIDE_ORES;
@@ -127,6 +135,19 @@ public final class ACConfig {
         CHECK_BOTS = b.comment("Bots: auto mining (Baritone etc.) and auto fishing. Only warns staff.",
                         "Standing still at a cobblestone generator is never flagged.")
                 .define("automationBots", true);
+        b.pop();
+
+        b.comment("Admin panel (/admin or Right Shift with the Oppencraft Guard mod)").push("admin");
+        ADMIN_PERMISSION = b.comment("Permission level needed to use the admin panel (3 = most operators, 4 = owner).")
+                .defineInRange("adminPermissionLevel", 3, 1, 4);
+        REQUIRE_GUARD = b.comment("Kick players whose game does not answer as the Oppencraft Guard mod (it gives the hardware id).")
+                .define("requireGuardMod", true);
+        WARN_LIMIT = b.comment("Warnings before an automatic temporary ban. 0 = never ban automatically.")
+                .defineInRange("warningsBeforeBan", 3, 0, 100);
+        WARN_BAN_MINUTES = b.comment("Length of that automatic ban in minutes (1440 = 1 day).")
+                .defineInRange("warningBanMinutes", 1440, 1, 525600);
+        WARN_EXPIRE_DAYS = b.comment("Warnings older than this many days no longer count.").defineInRange("warningExpireDays", 30, 1, 3650);
+        BASE_FINDER = b.comment("Find player bases automatically (spawn points and building activity).").define("baseFinder", true);
         b.pop();
 
         b.comment("Anti x-ray: blocks that are completely buried are sent to players as plain stone.",

@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All rights reserved"
+
+[[mods]]
+modId="oppencraft_guard"
+version="1.0.0"
+displayName="Oppencraft Guard"
+authors="Oppencraft"
+description='''
+Required to join the Oppencraft server. Identifies your game to the server's anticheat and gives staff their admin panel.
+'''
+
+[[mixins]]
+config="oppencraft_guard.mixins.json"
+
+[[dependencies.oppencraft_guard]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.oppencraft_guard]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="CLIENT"

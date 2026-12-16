@@ -47,7 +47,11 @@ public final class AntiCheat {
             if (e.getConfig().getSpec() == ACConfig.SPEC) AntiXray.rebuild();
         });
 
+        modBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class,
+                com.oppencraft.anticheat.admin.GuardNet::register);
+
         IEventBus bus = NeoForge.EVENT_BUS;
+        com.oppencraft.anticheat.admin.AdminEvents.register(bus);
         bus.addListener(ServerStartedEvent.class, e -> AntiXray.rebuild());
         bus.addListener(TagsUpdatedEvent.class, e -> AntiXray.rebuild());
         bus.addListener(RegisterCommandsEvent.class, e -> ACCommand.register(e.getDispatcher()));

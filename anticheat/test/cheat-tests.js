@@ -82,7 +82,7 @@ bot.once('spawn', async () => {
     })
     await tp(5, 201, 5)
     await test('Timer hack (game at double speed)', 'Timer', async () => {
-      const end = Date.now() + 4000; while (Date.now() < end) { pos(5, 201, 5, true); await sleep(22) }
+      const end = Date.now() + 7000; while (Date.now() < end) { pos(5, 201, 5, true); await sleep(22) }
     })
     await holdStill(5, 201, 5, 500)
     await test('Reach hack (hit from 5.5 blocks)', 'Reach', async () => {

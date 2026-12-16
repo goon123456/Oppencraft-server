@@ -51,10 +51,10 @@ public final class MovementCheck {
         if (!Violations.shouldCheck(p)) { reset(d, to); return; }
 
         // ---- timer
-        if (ACConfig.CHECK_TIMER.get() && d.timerBalanceMs < -600) {
+        if (ACConfig.CHECK_TIMER.get() && d.timerBalanceMs < -1500) {
             double tps = 1000.0 / Math.max(50.0, p.server.getAverageTickTimeNanos() / 1_000_000.0);
             if (tps > 18.5 && p.connection.latency() < 1000)
-                Violations.flag(p, "Timer", 1.0, String.format("game running %.0f%% fast", 100 + (-d.timerBalanceMs) / 10));
+                Violations.flag(p, "Timer", 1.0, "game running faster than normal (" + (int) -d.timerBalanceMs + " ms ahead)");
             d.timerBalanceMs = 0;
         }
 
