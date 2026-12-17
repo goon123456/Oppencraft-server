@@ -4,6 +4,7 @@ import com.oppencraft.mutants.MutantConfig;
 import java.util.EnumSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.oppencraft.mutants.ModSounds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -54,10 +55,10 @@ public class Tusker extends Mutant {
     }
 
     @Override protected double radsPerHit() { return MutantConfig.RAD_TUSKER.get(); }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.HOGLIN_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource d) { return SoundEvents.HOGLIN_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.HOGLIN_DEATH; }
-    @Override public float getVoicePitch() { return 0.6F + random.nextFloat() * 0.12F; }
+    @Override protected SoundEvent getAmbientSound() { return ModSounds.TUSKER_GRUNT.get(); }
+    @Override protected SoundEvent getHurtSound(DamageSource d) { return ModSounds.TUSKER_HURT.get(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.TUSKER_DEATH.get(); }
+    @Override public float getVoicePitch() { return 0.9F + random.nextFloat() * 0.15F; }
     @Override protected int getBaseExperienceReward() { return 10; }
 
     private final class ChargeGoal extends Goal {
@@ -83,7 +84,7 @@ public class Tusker extends Mutant {
             phase = 0; ticks = 0; done = false;
             getNavigation().stop();
             setState(WINDUP);
-            playSound(SoundEvents.HOGLIN_ANGRY, 1.4F, 0.55F);
+            playSound(ModSounds.TUSKER_GRUNT.get(), 1.4F, 0.75F);
         }
 
         @Override
@@ -104,7 +105,7 @@ public class Tusker extends Mutant {
                 dirX = dx / d; dirZ = dz / d;
                 face();
                 getNavigation().stop();
-                if (ticks >= 28) { phase = 1; ticks = 0; setState(CHARGE); playSound(SoundEvents.HOGLIN_ATTACK, 1.4F, 0.6F); }
+                if (ticks >= 28) { phase = 1; ticks = 0; setState(CHARGE); playSound(ModSounds.TUSKER_SQUEAL.get(), 1.4F, 0.9F); }
             } else if (phase == 1) {
                 if (t != null && t.isAlive()) {
                     double dx = t.getX() - getX(), dz = t.getZ() - getZ(), d = Math.sqrt(dx * dx + dz * dz);
@@ -124,7 +125,7 @@ public class Tusker extends Mutant {
                         e -> e != Tusker.this && e.isAlive() && !(e instanceof Mutant))) {
                     if (strike(e, 12F, 1.9, 0.55)) hit = true;
                 }
-                if (hit) { swingNow(); playSound(SoundEvents.HOGLIN_ATTACK, 1.2F, 0.7F); done = true; }
+                if (hit) { swingNow(); playSound(ModSounds.TUSKER_GRUNT.get(), 1.2F, 1.2F); done = true; }
                 else if (horizontalCollision && ticks > 5) {
                     phase = 2; ticks = 0; setState(STUN);
                     setDeltaMovement(-dirX * 0.25, 0.25, -dirZ * 0.25);

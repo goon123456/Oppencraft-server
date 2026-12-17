@@ -161,7 +161,7 @@ public final class DevShowcase {
             cam(s, -1.2, 0.2, 7.0, 0.4, 1.7, 0); }, null));
         STEPS.add(new Step(10, s -> {}, () -> shot("night_glow")));
         // gameplay checks, written to the log
-        STEPS.add(new Step(160, s -> { clear(); cmd(s, "time set 5000"); cam(s, 0, 0, 0, 0, 1, 5); cmd(s, "gamemode survival");
+        STEPS.add(new Step(160, s -> { clear(); cmd(s, "time set 5000"); cam(s, 0, 0, 0, 0, 1, 5); cmd(s, "gamemode survival"); sp(s).setHealth(20F);
             put(s, ModRegistry.ASH_HOUND.get(), 0, 0, 5, 180F, 0, true); }, null));
         STEPS.add(new Step(20, s -> { ServerPlayer p = sp(s);
             LOG.info("CHECK hit: health={} dose={}", p.getHealth(), p.getPersistentData().getDouble("oppencraft_rad_dose"));
@@ -181,6 +181,7 @@ public final class DevShowcase {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer s = mc.getSingleplayerServer();
         if (s == null || mc.player == null || s.getPlayerList().getPlayers().isEmpty()) return;
+        if (mc.player.isDeadOrDying()) { if (mc.player.tickCount % 20 == 0) { mc.player.respawn(); mc.setScreen(null); } return; }
         Consumer<MinecraftServer> pt = perTick;
         if (pt != null) s.execute(() -> pt.accept(s));
         if (--timer > 0) return;

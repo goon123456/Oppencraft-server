@@ -4,6 +4,7 @@ import com.oppencraft.mutants.MutantConfig;
 import java.util.EnumSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.oppencraft.mutants.ModSounds;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,9 +63,9 @@ public class RotElk extends Mutant {
     @Override protected double radsPerHit() { return MutantConfig.RAD_ELK.get(); }
     @Override protected float blendSpeed(int s) { return s == REAR ? 0.3F : 0.15F; }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.HORSE_BREATHE; }
-    @Override protected SoundEvent getHurtSound(DamageSource d) { return SoundEvents.HORSE_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.HORSE_DEATH; }
-    @Override public float getVoicePitch() { return 0.5F + random.nextFloat() * 0.1F; }
+    @Override protected SoundEvent getHurtSound(DamageSource d) { return ModSounds.ELK_HURT.get(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.ELK_DEATH.get(); }
+    @Override public float getVoicePitch() { return 0.9F + random.nextFloat() * 0.12F; }
     @Override protected int getBaseExperienceReward() { return 10; }
 
     private final class GoreGoal extends Goal {
@@ -95,7 +96,7 @@ public class RotElk extends Mutant {
             if (cooldown > 0) cooldown--;
             if (dist < 3.4 && cooldown <= 0) {
                 rear = 14; setState(REAR);
-                playSound(SoundEvents.HORSE_ANGRY, 1.3F, 0.5F);
+                playSound(ModSounds.ELK_BELLOW.get(), 1.4F, 0.95F + random.nextFloat() * 0.1F);
             } else if (--repath <= 0) {
                 repath = 6; getNavigation().moveTo(t, 1.5);
             }

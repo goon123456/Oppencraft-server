@@ -59,6 +59,7 @@ public final class ModRegistry {
     public static void register(IEventBus bus) {
         ITEMS.register(bus);
         ENTITIES.register(bus);
+        ModSounds.register(bus);
         bus.addListener(ModRegistry::attributes);
         bus.addListener(ModRegistry::tabs);
     }

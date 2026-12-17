@@ -4,6 +4,7 @@ import com.oppencraft.mutants.MutantConfig;
 import java.util.EnumSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.oppencraft.mutants.ModSounds;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,10 +45,10 @@ public class AshHound extends Mutant {
 
     @Override protected double radsPerHit() { return MutantConfig.RAD_HOUND.get(); }
     @Override protected float blendSpeed(int s) { return s == LUNGE ? 0.5F : 0.2F; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.WOLF_GROWL; }
-    @Override protected SoundEvent getHurtSound(DamageSource d) { return SoundEvents.WOLF_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.WOLF_DEATH; }
-    @Override public float getVoicePitch() { return 0.55F + random.nextFloat() * 0.15F; }
+    @Override protected SoundEvent getAmbientSound() { return getTarget() != null ? (random.nextFloat() < 0.35F ? ModSounds.HOUND_BARK.get() : ModSounds.HOUND_GROWL.get()) : (random.nextFloat() < 0.12F ? ModSounds.HOUND_HOWL.get() : ModSounds.HOUND_GROWL.get()); }
+    @Override protected SoundEvent getHurtSound(DamageSource d) { return ModSounds.HOUND_HURT.get(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.HOUND_DEATH.get(); }
+    @Override public float getVoicePitch() { return 0.92F + random.nextFloat() * 0.16F; }
     @Override public int getAmbientSoundInterval() { return 160; }
 
     private final class HuntGoal extends Goal {
@@ -99,7 +100,7 @@ public class AshHound extends Mutant {
                 hasImpulse = true;
                 getNavigation().stop();
                 setState(LUNGE); lungeTicks = 18; hitDone = false;
-                playSound(SoundEvents.WOLF_GROWL, 1.2F, 0.5F);
+                playSound(ModSounds.HOUND_ATTACK.get(), 1.2F, 0.95F + random.nextFloat() * 0.15F);
             } else if (dist < 2.3 && cooldown <= 12) {
                 doHurtTarget(t); swingNow();
                 cooldown = 25 + random.nextInt(20);

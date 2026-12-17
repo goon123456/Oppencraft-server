@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.oppencraft.mutants.ModSounds;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -89,11 +90,11 @@ public class TwoHead extends Mutant {
 
     @Override protected double radsPerHit() { return MutantConfig.RAD_BEAR.get(); }
     @Override protected float blendSpeed(int s) { return s == SLAM ? 0.6F : 0.18F; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.RAVAGER_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource d) { return SoundEvents.RAVAGER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.RAVAGER_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return ModSounds.BEAR_GROWL.get(); }
+    @Override protected SoundEvent getHurtSound(DamageSource d) { return ModSounds.BEAR_HURT.get(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.BEAR_DEATH.get(); }
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(SoundEvents.RAVAGER_STEP, 0.6F, 0.7F); }
-    @Override public float getVoicePitch() { return 0.55F + random.nextFloat() * 0.1F; }
+    @Override public float getVoicePitch() { return 0.85F + random.nextFloat() * 0.1F; }
     @Override protected float getSoundVolume() { return 1.6F; }
     @Override public boolean removeWhenFarAway(double distSqr) { return distSqr > 160 * 160; }
 
@@ -110,7 +111,7 @@ public class TwoHead extends Mutant {
         BlockState below = sl.getBlockState(BlockPos.containing(c.x, getY() - 0.5, c.z));
         if (!below.isAir()) sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, below), c.x, getY() + 0.2, c.z, 160, 2.6, 0.2, 2.6, 0.3);
         sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, getY() + 0.3, c.z, 24, 2.2, 0.1, 2.2, 0.02);
-        playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.6F, 0.55F);
+        playSound(ModSounds.GROUND_SLAM.get(), 2.0F, 0.9F);
     }
 
     private final class BossGoal extends Goal {
@@ -127,7 +128,7 @@ public class TwoHead extends Mutant {
         private void roar() {
             setState(ROAR); busy = 40; roarCd = 500;
             getNavigation().stop();
-            playSound(SoundEvents.RAVAGER_ROAR, 2.5F, 0.6F);
+            playSound(ModSounds.BEAR_ROAR.get(), 3.0F, 1.0F);
         }
 
         @Override
@@ -166,13 +167,13 @@ public class TwoHead extends Mutant {
             if (!roared) { roared = true; roar(); return; }
             if (slamCd <= 0 && dist < 7.5) {
                 setState(REAR); busy = 24; slamCd = 170 + random.nextInt(90);
-                playSound(SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.5F);
+                playSound(ModSounds.BEAR_GROWL.get(), 2.0F, 0.8F);
                 return;
             }
             if (roarCd <= 0 && dist > 12) { roar(); return; }
             if (dist < 3.6 + t.getBbWidth() && swipeCd <= 0) {
                 swingNow(); swipeHit = 7; swipeCd = 30;
-                playSound(SoundEvents.RAVAGER_ATTACK, 1.5F, 0.7F);
+                playSound(ModSounds.BEAR_GROWL.get(), 1.5F, 1.15F);
             }
             if (--repath <= 0) { repath = 8; getNavigation().moveTo(t, 1.15); }
         }

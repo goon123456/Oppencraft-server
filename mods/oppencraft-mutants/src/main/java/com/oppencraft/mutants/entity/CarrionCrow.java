@@ -4,6 +4,7 @@ import com.oppencraft.mutants.MutantConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.oppencraft.mutants.ModSounds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -84,7 +85,7 @@ public class CarrionCrow extends Mutant {
             steer(p, 0.5, 0.12);
             if (--diveTimer <= 0 && hasLineOfSight(t)) {
                 phase = 1; timer = 0; setState(DIVE);
-                playSound(SoundEvents.PHANTOM_SWOOP, 1.0F, 1.5F);
+                playSound(ModSounds.CROW_SCREECH.get(), 1.2F, 0.95F + random.nextFloat() * 0.15F);
             }
         } else if (phase == 1) {     // dive
             timer++;
@@ -121,10 +122,10 @@ public class CarrionCrow extends Mutant {
 
     @Override protected double radsPerHit() { return MutantConfig.RAD_CROW.get(); }
     @Override protected float blendSpeed(int s) { return 0.2F; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.PHANTOM_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource d) { return SoundEvents.PHANTOM_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.PHANTOM_DEATH; }
-    @Override public float getVoicePitch() { return 1.5F + random.nextFloat() * 0.3F; }
+    @Override protected SoundEvent getAmbientSound() { return ModSounds.CROW_CAW.get(); }
+    @Override protected SoundEvent getHurtSound(DamageSource d) { return ModSounds.CROW_HURT.get(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.CROW_DEATH.get(); }
+    @Override public float getVoicePitch() { return 0.9F + random.nextFloat() * 0.2F; }
     @Override protected float getSoundVolume() { return 0.7F; }
     @Override protected int getBaseExperienceReward() { return 3; }
 }

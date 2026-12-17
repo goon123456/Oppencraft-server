@@ -1,0 +1,181 @@
+{
+ "hound_growl": {
+  "subtitle": "subtitles.oppencraft_mutants.hound_growl",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:hound_growl"
+   }
+  ]
+ },
+ "hound_attack": {
+  "subtitle": "subtitles.oppencraft_mutants.hound_attack",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:hound_attack"
+   }
+  ]
+ },
+ "hound_bark": {
+  "subtitle": "subtitles.oppencraft_mutants.hound_bark",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:hound_bark"
+   }
+  ]
+ },
+ "hound_howl": {
+  "subtitle": "subtitles.oppencraft_mutants.hound_howl",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:hound_howl",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "hound_hurt": {
+  "subtitle": "subtitles.oppencraft_mutants.hound_hurt",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:hound_hurt"
+   }
+  ]
+ },
+ "hound_death": {
+  "subtitle": "subtitles.oppencraft_mutants.hound_death",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:hound_death"
+   }
+  ]
+ },
+ "tusker_grunt": {
+  "subtitle": "subtitles.oppencraft_mutants.tusker_grunt",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:tusker_grunt"
+   }
+  ]
+ },
+ "tusker_squeal": {
+  "subtitle": "subtitles.oppencraft_mutants.tusker_squeal",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:tusker_squeal"
+   }
+  ]
+ },
+ "tusker_hurt": {
+  "subtitle": "subtitles.oppencraft_mutants.tusker_hurt",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:tusker_hurt"
+   }
+  ]
+ },
+ "tusker_death": {
+  "subtitle": "subtitles.oppencraft_mutants.tusker_death",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:tusker_death"
+   }
+  ]
+ },
+ "elk_bellow": {
+  "subtitle": "subtitles.oppencraft_mutants.elk_bellow",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:elk_bellow"
+   }
+  ]
+ },
+ "elk_hurt": {
+  "subtitle": "subtitles.oppencraft_mutants.elk_hurt",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:elk_hurt"
+   }
+  ]
+ },
+ "elk_death": {
+  "subtitle": "subtitles.oppencraft_mutants.elk_death",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:elk_death"
+   }
+  ]
+ },
+ "crow_caw": {
+  "subtitle": "subtitles.oppencraft_mutants.crow_caw",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:crow_caw"
+   }
+  ]
+ },
+ "crow_screech": {
+  "subtitle": "subtitles.oppencraft_mutants.crow_screech",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:crow_screech"
+   }
+  ]
+ },
+ "crow_hurt": {
+  "subtitle": "subtitles.oppencraft_mutants.crow_hurt",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:crow_hurt"
+   }
+  ]
+ },
+ "crow_death": {
+  "subtitle": "subtitles.oppencraft_mutants.crow_death",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:crow_death"
+   }
+  ]
+ },
+ "bear_growl": {
+  "subtitle": "subtitles.oppencraft_mutants.bear_growl",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:bear_growl"
+   }
+  ]
+ },
+ "bear_roar": {
+  "subtitle": "subtitles.oppencraft_mutants.bear_roar",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:bear_roar",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "bear_hurt": {
+  "subtitle": "subtitles.oppencraft_mutants.bear_hurt",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:bear_hurt"
+   }
+  ]
+ },
+ "bear_death": {
+  "subtitle": "subtitles.oppencraft_mutants.bear_death",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:bear_death"
+   }
+  ]
+ },
+ "ground_slam": {
+  "subtitle": "subtitles.oppencraft_mutants.ground_slam",
+  "sounds": [
+   {
+    "name": "oppencraft_mutants:ground_slam",
+    "attenuation_distance": 40
+   }
+  ]
+ }
+}
