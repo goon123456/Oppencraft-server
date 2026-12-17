@@ -438,5 +438,15 @@
   "buildings": 0,
   "loot_containers": 0,
   "radiated": false
+ },
+ {
+  "name": "Ski resort (northern mountain)",
+  "type": "ski_resort",
+  "x": 3298,
+  "y": 184,
+  "z": -8372,
+  "buildings": 8,
+  "loot_containers": 27,
+  "radiated": false
  }
 ]

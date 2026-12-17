@@ -227,14 +227,20 @@ public final class AdminScreen extends Screen {
     private static final String[][] RUIN_TYPES = {
             {"all", "All"}, {"city", "City"}, {"town", "Towns"}, {"base", "Bases"}, {"bunker", "Bunkers"},
             {"gas_station", "Gas"}, {"radio_tower", "Radio"}, {"crashed_plane", "Planes"}, {"farm", "Farms"},
-            {"substation", "Power"}, {"bridge", "Bridges"}};
+            {"substation", "Power"}, {"bridge", "Bridges"}, {"ski_resort", "Ski"}};
 
     private static String ruinTypeName(String type) {
         return switch (type) {
             case "city" -> "City"; case "town" -> "Town"; case "base" -> "Military base"; case "bunker" -> "Bunker";
             case "gas_station" -> "Gas station"; case "radio_tower" -> "Radio tower"; case "crashed_plane" -> "Crashed plane";
-            case "farm" -> "Farm"; case "substation" -> "Substation"; case "bridge" -> "Bridge"; default -> type;
+            case "farm" -> "Farm"; case "substation" -> "Substation"; case "bridge" -> "Bridge"; case "ski_resort" -> "Ski resort"; default -> pretty(type);
         };
+    }
+
+    /** "water_tower" -> "Water tower", so new ruin types work without a code change. */
+    private static String pretty(String type) {
+        String t = type.replace('_', ' ').trim();
+        return t.isEmpty() ? "Other" : Character.toUpperCase(t.charAt(0)) + t.substring(1);
     }
 
     private static int ruinTypeOrder(String type) {
@@ -244,21 +250,27 @@ public final class AdminScreen extends Screen {
 
     private void ruins() {
         JsonArray all = arr("ruins");
-        // type filter buttons
-        int bx = cx;
-        for (String[] t : RUIN_TYPES) {
+        // type filter buttons: the known types first, then any new type found in the list; wraps to more rows
+        java.util.List<String[]> types = new java.util.ArrayList<>(java.util.Arrays.asList(RUIN_TYPES));
+        for (var e : all) {
+            String ty = e.getAsJsonObject().get("type").getAsString();
+            if (types.stream().noneMatch(t -> t[0].equals(ty))) types.add(new String[]{ty, pretty(ty)});
+        }
+        int bx = cx, by = cy;
+        for (String[] t : types) {
             int n = 0;
             for (var e : all) if (t[0].equals("all") || t[0].equals(e.getAsJsonObject().get("type").getAsString())) n++;
             if (n == 0) continue;
             String lbl = t[1];
             int w = font.width(lbl) + 10;
-            if (bx + w > cx + cw) break;
+            if (bx + w > cx + cw) { bx = cx; by += 19; }
             final String key = t[0];
-            addRenderableWidget(new Flat(bx, cy, w, 16, () -> lbl, () -> ruinFilter.equals(key) ? 1 : 0, b -> {
+            addRenderableWidget(new Flat(bx, by, w, 16, () -> lbl, () -> ruinFilter.equals(key) ? 1 : 0, b -> {
                 ruinFilter = key; scroll = 0; rebuildWidgets();
             }));
             bx += w + 3;
         }
+        int filterH = by - cy;
         java.util.List<JsonObject> rs = new java.util.ArrayList<>();
         for (var e : all) {
             JsonObject r = e.getAsJsonObject();
@@ -267,8 +279,8 @@ public final class AdminScreen extends Screen {
         rs.sort(java.util.Comparator.comparingInt((JsonObject r) -> ruinTypeOrder(r.get("type").getAsString()))
                 .thenComparing(r -> r.get("name").getAsString()));
         if (all.isEmpty()) { text(cx, cy + 22, "No ruin list on the server (config/oppencraft-ruins.json).", DIM); return; }
-        int rowH = 26, top = cy + 20;
-        int visible = Math.max(1, (ch - 22) / rowH);
+        int rowH = 26, top = cy + 20 + filterH;
+        int visible = Math.max(1, (ch - 22 - filterH) / rowH);
         scroll = Math.max(0, Math.min(scroll, Math.max(0, rs.size() - visible)));
         for (int i = scroll; i < rs.size() && i - scroll < visible; i++) {
             JsonObject r = rs.get(i);
