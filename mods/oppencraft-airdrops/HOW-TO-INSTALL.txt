@@ -1,0 +1,76 @@
+OPPENCRAFT AIRDROPS MOD - HOW TO INSTALL
+For Minecraft 1.21.1 with NeoForge (built and tested on NeoForge 21.1.268, with the OppenCraft modpack)
+Mod version 1.0.0
+
+1. INSTALL IT IN TWO PLACES
+   - On the server: put oppencraft-airdrops-1.21.1-1.0.0.jar in the server's "mods" folder.
+   - On EVERY player's computer: put the same jar in their "mods" folder too.
+     (Players without it can't join: the crate, plane, parachute and flare gun are new
+     things their game needs to know about.)
+   - Also replace the ruin loot scripts with the new Oppencraft-Ruin-Loot-kubejs.zip
+     (folder oppencraft-loot). It adds the airdrop loot and puts flare guns in bunkers
+     and barracks. Unzip it into the server folder and say yes to overwrite.
+   Restart the server after adding both.
+
+2. HOW AN AIRDROP WORKS
+   - Every 90 minutes, if at least 3 players are online, a cargo plane flies over and
+     drops a supply crate. Chat tells everyone roughly where (within about 100 blocks).
+   - The spot is always at least 1000 blocks from every active player base.
+     A "base" is a player's respawn point (their bed). It counts as active if that
+     player was online in the last 14 days.
+   - The crate floats down on a parachute for 1 minute. Where it lands, a tall pillar
+     of red smoke rises until the crate is opened.
+   - The crate is locked. Right-click it to start a 10 minute timer. When the timer
+     starts, everyone gets a chat message and the crate shows on everyone's
+     JourneyMap minimap and map.
+   - While the timer runs, 3 waves of 5 Russian soldiers appear 50 to 80 blocks away
+     and walk to the crate. The crate beeps and a timer bar shows at the top of the screen.
+   - When the timer ends the lid opens and anyone can loot it. The crate disappears
+     5 minutes after opening (30 seconds after it has been emptied).
+   - A crate nobody touches disappears after 1 hour.
+   - The crate can't be broken, pushed or blown up.
+
+3. THE LOOT
+   ZeroContact vests, armor plates, helmets, masks and night vision, good guns with ammo
+   and attachments, RadAway, hazmat pieces, golden apples and valuables.
+   Same rules as the ruins: no .50 cals, no LMGs, no miniguns.
+   To change it, edit the "airdrop" list near the bottom of
+   kubejs/server_scripts/oppencraft_loot_tables.js and type /reload.
+
+4. THE FLARE GUN
+   - Found rarely in loot: about 3 in 100 bunker containers and 2 in 100 barracks containers.
+   - Hold it, look straight up at open sky and right-click. It fires one red flare and is used up.
+   - 2 minutes later the plane drops a crate near where you fired (within 30 blocks),
+     and it lands 1 minute after that. Everyone can see the flare, the plane and the smoke.
+   - It won't fire within 300 blocks of an active player base, or with a roof over your head.
+
+5. COMMANDS (operators only)
+   /airdrop random          send a random airdrop now
+   /airdrop here            drop a crate where you stand
+   /airdrop at <x> <z>      drop a crate at those coordinates
+   /airdrop list            show planes and crates in progress
+   /airdrop bases           show the player bases airdrops stay away from
+   /airdrop next            time until the next random airdrop
+   /airdrop unlock          start the timer on the nearest crate
+   /airdrop open            open the nearest crate right away
+   /airdrop clear           remove all planes and crates
+   Add a number of seconds after random/here/at to change how soon the crate drops.
+
+6. SETTINGS
+   After the first start, the server has the file config/oppencraft-airdrops-server.toml.
+   Every number above can be changed there: how often drops come, players needed,
+   distance from bases, timer length, number of waves and soldiers, which soldiers
+   (US, Russian or both), who sees the map marker, and so on. Each line has a short
+   explanation. Restart the server after changing it.
+
+7. GOOD TO KNOW
+   - Soldiers need the "TaCZ: Simple Enemy" mod (already in the modpack). Without it the
+     crate still works, just without waves.
+   - The minimap marker needs JourneyMap (already in the modpack). Without it everything
+     else still works.
+   - If the ground around a crate is water or steep cliffs, soldiers appear a bit further
+     out, where they can stand and walk in.
+   - Tested on a server running the full OppenCraft modpack: drops, timer, loot and
+     soldier waves. The pictures were taken in the real game. The JourneyMap marker and
+     firing the flare gun as a player have not been tested with a real player on the
+     modpack yet, so please check those two once in game.
