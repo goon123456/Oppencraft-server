@@ -1,0 +1,20 @@
+{
+ "air_raid_siren": {
+  "subtitle": "subtitles.oppencraft_atmosphere.air_raid_siren",
+  "sounds": [
+   {
+    "name": "oppencraft_atmosphere:air_raid_siren",
+    "stream": true
+   }
+  ]
+ },
+ "fallout_rumble": {
+  "subtitle": "subtitles.oppencraft_atmosphere.fallout_rumble",
+  "sounds": [
+   {
+    "name": "oppencraft_atmosphere:fallout_rumble",
+    "stream": true
+   }
+  ]
+ }
+}

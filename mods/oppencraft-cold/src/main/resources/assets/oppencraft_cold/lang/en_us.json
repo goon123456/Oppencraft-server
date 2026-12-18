@@ -1,0 +1,10 @@
+{
+  "itemGroup.oppencraft_cold": "Oppencraft Cold",
+  "item.oppencraft_cold.ushanka": "Sheepskin Ushanka",
+  "item.oppencraft_cold.greatcoat": "Soviet Greatcoat",
+  "item.oppencraft_cold.wool_trousers": "Wool Uniform Trousers",
+  "item.oppencraft_cold.jackboots": "Kirza Jackboots",
+  "item.oppencraft_cold.hand_warmer": "Hand Warmer",
+  "item.oppencraft_cold.hand_warmer.desc": "Right-click to crack it open: keeps you warm for 5 minutes",
+  "effect.oppencraft_cold.warm": "Warm"
+}

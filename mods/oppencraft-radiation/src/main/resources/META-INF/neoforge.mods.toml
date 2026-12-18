@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All rights reserved"
+
+[[mods]]
+modId="oppencraft_radiation"
+version="1.3.0"
+displayName="Oppencraft Radiation"
+authors="Oppencraft"
+description='''
+Simple fallout radiation: radioactive crater zones, hazmat suit, Geiger counter and RadAway.
+'''
+
+[[dependencies.oppencraft_radiation]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.oppencraft_radiation]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

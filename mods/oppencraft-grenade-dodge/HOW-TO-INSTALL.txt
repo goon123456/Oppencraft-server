@@ -1,0 +1,14 @@
+SOLDIERS RUN FROM GRENADES - server only (needs KubeJS, already in the modpack)
+
+1. Copy kubejs/server_scripts/oppencraft_grenade_dodge.js into
+   <server folder>/kubejs/server_scripts/
+2. Restart the server, or type /reload as an operator.
+
+What it does: when a grenade (Modern Warfare frag, cluster, "wolves" grenades, C4, or TNT)
+lands within 8 blocks of a soldier, the soldier sprints about 10 blocks away from it,
+picking a side route if a wall is in the way. Works for every soldier, including the
+hazmat guards in Bunker 3. Smoke grenades are ignored.
+
+Test: /kill @e[type=simpleenemymod:ruunit] to clear, spawn a soldier with its spawn egg,
+then throw a frag grenade next to it. It should run before the grenade goes off.
+To change distances or add other grenades, open the file: the settings are at the top.

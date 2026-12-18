@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "ILI",
+  "Y Y",
+  "L L"
+ ],
+ "key": {
+  "Y": {
+   "item": "minecraft:yellow_wool"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "L": {
+   "item": "minecraft:leather"
+  }
+ },
+ "result": {
+  "id": "oppencraft_radiation:hazmat_pants",
+  "count": 1
+ }
+}

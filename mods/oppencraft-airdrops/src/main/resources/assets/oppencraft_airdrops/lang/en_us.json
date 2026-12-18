@@ -1,0 +1,23 @@
+{
+ "item.oppencraft_airdrops.flare_gun": "Signal Flare Gun",
+ "entity.oppencraft_airdrops.supply_crate": "Supply Crate",
+ "entity.oppencraft_airdrops.cargo_plane": "Cargo Plane",
+ "entity.oppencraft_airdrops.signal_flare": "Signal Flare",
+ "oppencraft_airdrops.flare.tip1": "Calls in a supply plane. One use.",
+ "oppencraft_airdrops.flare.tip2": "Point it straight up at the sky to fire.",
+ "oppencraft_airdrops.flare.tip3": "Everyone nearby will see the flare...",
+ "oppencraft_airdrops.flare.point_up": "Point the flare gun straight up at the sky to fire it",
+ "oppencraft_airdrops.flare.called": "Supply drop called in. The plane drops the crate in %s and it lands about %s seconds later.",
+ "oppencraft_airdrops.err.no_sky": "You need open sky above you to fire a flare",
+ "oppencraft_airdrops.err.near_base": "Too close to a player base: the plane won't drop here",
+ "oppencraft_airdrops.err.too_many": "Too many supply drops are already in progress",
+ "oppencraft_airdrops.err.no_spot": "Couldn't find a safe place for a supply drop",
+ "oppencraft_airdrops.announce.approx": "A supply plane is inbound! The crate will land somewhere around X %s, Z %s (within about %s blocks). Look for red smoke.",
+ "oppencraft_airdrops.announce.exact": "A supply plane is inbound! The crate will land at X %s, Z %s. Look for red smoke.",
+ "oppencraft_airdrops.unlock_started": "%s started unlocking a supply crate at X %s, Z %s. It is now on everyone's map.",
+ "oppencraft_airdrops.bossbar": "Supply crate unlocking: %s",
+ "oppencraft_airdrops.still_locked": "Still locked: opens in %s",
+ "oppencraft_airdrops.label.unlocking": "Unlocking %s",
+ "oppencraft_airdrops.label.locked": "Locked: right-click to start the timer",
+ "subtitles.oppencraft_airdrops.plane_engine": "Plane engines drone"
+}
