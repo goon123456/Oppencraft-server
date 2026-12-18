@@ -1,0 +1,7 @@
+build/
+.gradle/
+run/
+run-client/
+run-server/
+libs/*.jar
+__pycache__/

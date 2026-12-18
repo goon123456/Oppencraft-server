@@ -1,0 +1,20 @@
+{
+ "plane_engine": {
+  "sounds": [
+   {
+    "name": "oppencraft_airdrops:plane_engine",
+    "stream": false
+   }
+  ]
+ },
+ "flare_burn": {
+  "sounds": [
+   "oppencraft_airdrops:flare_burn"
+  ]
+ },
+ "crate_beep": {
+  "sounds": [
+   "oppencraft_airdrops:crate_beep"
+  ]
+ }
+}

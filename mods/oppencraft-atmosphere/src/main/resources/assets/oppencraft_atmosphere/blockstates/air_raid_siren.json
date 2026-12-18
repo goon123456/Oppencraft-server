@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "oppencraft_atmosphere:block/air_raid_siren",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "oppencraft_atmosphere:block/air_raid_siren",
+   "y": 270
+  },
+  "facing=south": {
+   "model": "oppencraft_atmosphere:block/air_raid_siren"
+  },
+  "facing=west": {
+   "model": "oppencraft_atmosphere:block/air_raid_siren",
+   "y": 90
+  }
+ }
+}

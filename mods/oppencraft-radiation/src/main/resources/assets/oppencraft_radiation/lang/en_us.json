@@ -1,0 +1,14 @@
+{
+  "itemGroup.oppencraft_radiation": "Oppencraft Radiation",
+  "item.oppencraft_radiation.geiger_counter": "Geiger Counter",
+  "item.oppencraft_radiation.geiger_counter.tip": "Hold to hear clicks and see radiation levels. Right-click for a reading.",
+  "item.oppencraft_radiation.radaway": "RadAway",
+  "item.oppencraft_radiation.radaway.tip": "Drink to flush radiation from your body.",
+  "item.oppencraft_radiation.hazmat_helmet": "Hazmat Mask",
+  "item.oppencraft_radiation.hazmat_suit": "Hazmat Suit",
+  "item.oppencraft_radiation.hazmat_pants": "Hazmat Pants",
+  "item.oppencraft_radiation.hazmat_boots": "Hazmat Boots",
+  "subtitles.oppencraft_radiation.geiger_click": "Geiger counter clicks",
+  "death.attack.oppencraft_radiation.radiation": "%1$s died of radiation sickness",
+  "death.attack.oppencraft_radiation.radiation.player": "%1$s died of radiation sickness"
+}

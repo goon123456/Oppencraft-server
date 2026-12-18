@@ -1,0 +1,31 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.+'
+}
+
+version = '1.1.2'
+group = 'com.oppencraft.cold'
+base { archivesName = 'oppencraft-cold-1.21.1' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neoforge_version
+    runs {
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+        client {
+            client()
+            gameDirectory = project.file('run-client')
+            programArguments.addAll('--quickPlaySingleplayer', 'coldtest', '--width', '1600', '--height', '900')
+        }
+    }
+    mods {
+        oppencraft_cold { sourceSet sourceSets.main }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

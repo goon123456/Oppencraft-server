@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "YIY",
+  "GLG",
+  "ICI"
+ ],
+ "key": {
+  "Y": {
+   "item": "minecraft:yellow_wool"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "G": {
+   "item": "minecraft:glass_pane"
+  },
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "C": {
+   "item": "minecraft:charcoal"
+  }
+ },
+ "result": {
+  "id": "oppencraft_radiation:hazmat_helmet",
+  "count": 1
+ }
+}

@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All rights reserved"
+
+[[mods]]
+modId="oppencraft_cold"
+version="1.1.2"
+displayName="Oppencraft Cold"
+authors="Oppencraft"
+description='''
+Deadly nuclear-winter cold: body temperature, winter clothing, fires, shelter, hot food and hand warmers.
+'''
+
+[[dependencies.oppencraft_cold]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.oppencraft_cold]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
