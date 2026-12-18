@@ -49,8 +49,8 @@ import com.oppencraft.anticheat.admin.AdminStore.Area;
  * Protected areas and the combat tag.
  *
  * Inside an area nothing may change a block (players, explosions, fire, lava, pistons, Create machines, mobs)
- * except operators and the OppenCraft missiles. Players and mobs inside take no damage (per area switch),
- * except from missiles, and except players who are in combat: you cannot escape a fight into an area.
+ * except operators. OppenCraft missiles can't either (unless missilesHurtAreas is on). Players and mobs inside take
+ * no damage (per area switch), except players who are in combat: you cannot escape a fight into an area.
  *
  * Combat logging: hitting or being hit by a player or hostile NPC tags you for combatTagSeconds.
  * Logging out while tagged kills you where you stand.
@@ -90,6 +90,7 @@ public final class Areas {
 
     /** Is an OppenCraft missile / fallout behind what is happening right now? (only asked when something is about to be refused) */
     public static boolean missileCause() {
+        if (!ACConfig.MISSILES_HURT_AREAS.get()) return false;
         return StackWalker.getInstance().walk(s -> s.anyMatch(f -> f.getClassName().startsWith("com.vince.oppencraft")));
     }
 
@@ -210,6 +211,7 @@ public final class Areas {
     }
 
     private static boolean fromMissile(DamageSource src) {
+        if (!ACConfig.MISSILES_HURT_AREAS.get()) return false;
         if (ns(src.getDirectEntity()) || ns(src.getEntity())) return true;
         var key = src.typeHolder().unwrapKey();
         if (key.isPresent() && key.get().location().getNamespace().startsWith("oppencraft")) return true;

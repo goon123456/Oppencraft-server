@@ -55,6 +55,7 @@ public final class ACConfig {
     public static final ModConfigSpec.IntValue COMBAT_TAG_SECONDS;
     public static final ModConfigSpec.BooleanValue COMBAT_LOG_KILL;
     public static final ModConfigSpec.BooleanValue AREAS_ENABLED;
+    public static final ModConfigSpec.BooleanValue MISSILES_HURT_AREAS;
 
     // thresholds
     public static final ModConfigSpec.DoubleValue ALERT_VL;
@@ -177,6 +178,8 @@ public final class ACConfig {
                 .define("combatLogKill", true);
         AREAS_ENABLED = b.comment("Protected areas made in the admin panel (no block changes or damage; ops excepted).")
                 .define("protectedAreas", true);
+        MISSILES_HURT_AREAS = b.comment("Let OppenCraft missiles (blasts, craters, fallout) damage protected areas and the people in them.")
+                .define("missilesHurtAreas", false);
         b.pop();
 
         b.comment("Violation levels: every failed check adds points, points slowly fade.").push("violations");
