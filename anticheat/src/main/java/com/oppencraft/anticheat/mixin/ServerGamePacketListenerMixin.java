@@ -14,12 +14,20 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 import com.oppencraft.anticheat.AntiCheat;
 import com.oppencraft.anticheat.PlayerData;
+import com.oppencraft.anticheat.check.AfkCheck;
+import com.oppencraft.anticheat.check.AfkCheck;
 import com.oppencraft.anticheat.check.BlockCheck;
+import com.oppencraft.anticheat.check.VehicleCheck;
+import com.oppencraft.anticheat.check.VehicleCheck;
 import com.oppencraft.anticheat.check.CombatCheck;
 import com.oppencraft.anticheat.check.MovementCheck;
 
@@ -39,7 +47,9 @@ public abstract class ServerGamePacketListenerMixin {
 
     @Inject(method = "handleMovePlayer", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
     private void oac$moveBefore(ServerboundMovePlayerPacket pkt, CallbackInfo ci) {
-        PlayerData.of(this.player).preMovePos = this.player.position();
+        PlayerData pd = PlayerData.of(this.player);
+        pd.preMovePos = this.player.position();
+        pd.graceBeforeMove = pd.graceTicks;
     }
 
     @Inject(method = "handleMovePlayer", at = @At("RETURN"))
@@ -82,6 +92,63 @@ public abstract class ServerGamePacketListenerMixin {
 
     @Inject(method = "handleUseItemOn", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
     private void oac$useOn(ServerboundUseItemOnPacket pkt, CallbackInfo ci) {
-        try { BlockCheck.onUseOn(this.player, pkt.getHitResult().getBlockPos()); } catch (Throwable t) { AntiCheat.oops(t); }
+        try { BlockCheck.onUseOn(this.player, pkt.getHitResult(), pkt.getHand()); } catch (Throwable t) { AntiCheat.oops(t); }
     }
+
+    @Inject(method = "handleUseItem", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
+    private void oac$use(ServerboundUseItemPacket pkt, CallbackInfo ci) {
+        AfkCheck.record(PlayerData.of(this.player), "use");
+    }
+
+    // attack timing is measured when the packet arrives, before the server thread's tick rhythm blurs it
+    @Inject(method = "handleInteract", at = @At("HEAD"))
+    private void oac$interactArrive(ServerboundInteractPacket pkt, CallbackInfo ci) {
+        if (this.player.server.isSameThread()) return;
+        boolean[] attack = {false};
+        pkt.dispatch(new ServerboundInteractPacket.Handler() {
+            @Override public void onInteraction(InteractionHand hand) {}
+            @Override public void onInteraction(InteractionHand hand, Vec3 at) {}
+            @Override public void onAttack() { attack[0] = true; }
+        });
+        if (attack[0]) AfkCheck.onAttackArrive(PlayerData.of(this.player));
+    }
+
+    @Inject(method = "handleMoveVehicle", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
+    private void oac$vehicleBefore(ServerboundMoveVehiclePacket pkt, CallbackInfo ci) {
+        var v = this.player.getRootVehicle();
+        PlayerData.of(this.player).vehicleLastY = v == this.player ? Double.NaN : v.getY();
+    }
+
+    @Inject(method = "handleMoveVehicle", at = @At("RETURN"))
+    private void oac$vehicleAfter(ServerboundMoveVehiclePacket pkt, CallbackInfo ci) {
+        if (!this.player.server.isSameThread()) return;
+        PlayerData d = PlayerData.of(this.player);
+        double fromY = d.vehicleLastY;
+        d.vehicleLastY = Double.NaN;
+        var v = this.player.getRootVehicle();
+        if (Double.isNaN(fromY) || v == this.player) return;
+        try { VehicleCheck.onVehicleMove(this.player, v, fromY); } catch (Throwable t) { AntiCheat.oops(t); }
+    }
+
+    // ---- operators may edit protected areas: mark their own actions
+    private void oac$opStart() {
+        com.oppencraft.anticheat.admin.Areas.ALLOW.set(this.player.server.getPlayerList().isOp(this.player.getGameProfile()));
+    }
+
+    private void oac$opEnd() { com.oppencraft.anticheat.admin.Areas.ALLOW.set(false); }
+
+    @Inject(method = "handleUseItemOn", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
+    private void oac$opUseOn(ServerboundUseItemOnPacket pkt, CallbackInfo ci) { oac$opStart(); }
+    @Inject(method = "handleUseItemOn", at = @At("RETURN"))
+    private void oac$opUseOnEnd(ServerboundUseItemOnPacket pkt, CallbackInfo ci) { oac$opEnd(); }
+
+    @Inject(method = "handlePlayerAction", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
+    private void oac$opAction(ServerboundPlayerActionPacket pkt, CallbackInfo ci) { oac$opStart(); }
+    @Inject(method = "handlePlayerAction", at = @At("RETURN"))
+    private void oac$opActionEnd(ServerboundPlayerActionPacket pkt, CallbackInfo ci) { oac$opEnd(); }
+
+    @Inject(method = "handleUseItem", at = @At(value = "INVOKE", target = ENSURE, shift = At.Shift.AFTER))
+    private void oac$opUse(ServerboundUseItemPacket pkt, CallbackInfo ci) { oac$opStart(); }
+    @Inject(method = "handleUseItem", at = @At("RETURN"))
+    private void oac$opUseEnd(ServerboundUseItemPacket pkt, CallbackInfo ci) { oac$opEnd(); }
 }

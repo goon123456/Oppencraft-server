@@ -72,8 +72,34 @@ public final class BlockCheck {
     }
 
     /** Raw "use item on block" request (open chest, place block, press button). Vanilla refuses far ones itself. */
-    public static void onUseOn(ServerPlayer p, BlockPos pos) {
-        if (!ACConfig.CHECK_BLOCK_REACH.get() || !Violations.shouldCheck(p) || ModCompat.onShip(p.level(), pos)) return;
+    public static void onUseOn(ServerPlayer p, net.minecraft.world.phys.BlockHitResult hit, net.minecraft.world.InteractionHand hand) {
+        BlockPos pos = hit.getBlockPos();
+        if (!Violations.shouldCheck(p) || ModCompat.onShip(p.level(), pos)) return;
+        PlayerData d = PlayerData.of(p);
+        AfkCheck.record(d, "use");
+        if (ACConfig.CHECK_SCAFFOLD.get() && !p.isCreative()
+                && p.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
+            long tick = p.server.getTickCount();
+            d.placeTicks.addLast(tick);
+            while (!d.placeTicks.isEmpty() && tick - d.placeTicks.peekFirst() >= 20) d.placeTicks.removeFirst();
+            // holding right click places every 4 ticks (5 per second); fast clicking reaches ~10
+            if (d.placeTicks.size() > 14) {
+                Violations.flag(p, "Scaffold", 1.0, d.placeTicks.size() + " blocks placed in one second");
+                d.placeTicks.clear();
+            }
+            // the clicked face must face the player: you cannot click the far side of a block
+            var face = hit.getDirection();
+            net.minecraft.world.phys.Vec3 eye = p.getEyePosition();
+            net.minecraft.world.phys.Vec3 faceCentre = net.minecraft.world.phys.Vec3.atCenterOf(pos)
+                    .add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
+            double facing = (eye.x - faceCentre.x) * face.getStepX() + (eye.y - faceCentre.y) * face.getStepY()
+                    + (eye.z - faceCentre.z) * face.getStepZ();
+            var state = p.level().getBlockState(pos);
+            if (facing < -0.6 && state.isCollisionShapeFullBlock(p.level(), pos)) {
+                Violations.flag(p, "Scaffold", 1.5, "placed against the hidden " + face.getName() + " side of a block");
+            }
+        }
+        if (!ACConfig.CHECK_BLOCK_REACH.get()) return;
         double max = p.blockInteractionRange() + 1.5;
         double distSq = ModCompat.distSqToBlock(p.level(), p.getEyePosition(), pos);
         if (distSq > max * max) {

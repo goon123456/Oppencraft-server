@@ -63,7 +63,7 @@ public final class AntiCheat {
                 CombatCheck.tick(p, d);
                 MovementCheck.tickTimers(d);
                 BotCheck.tickFishing(p, d);
-                if (p.tickCount % 20 == 0) Violations.decay(d);
+                if (p.tickCount % 20 == 0) { Violations.decay(d); com.oppencraft.anticheat.check.AfkCheck.tick(p, d); }
                 if (p.tickCount % 10 == 0 && AntiXray.active()) AntiXray.revealNearby(p);
             } catch (Throwable t) { oops(t); }
         });
@@ -93,6 +93,8 @@ public final class AntiCheat {
         bus.addListener(EventPriority.LOWEST, true, BlockEvent.BreakEvent.class, e -> {
             try { BlockCheck.onBreak(e); } catch (Throwable t) { oops(t); }
         });
+        bus.addListener(net.neoforged.neoforge.event.ServerChatEvent.class, e ->
+                com.oppencraft.anticheat.check.AfkCheck.record(PlayerData.of(e.getPlayer()), "chat"));
         bus.addListener(ItemFishedEvent.class, e -> {
             try { BotCheck.onFished(e); } catch (Throwable t) { oops(t); }
         });

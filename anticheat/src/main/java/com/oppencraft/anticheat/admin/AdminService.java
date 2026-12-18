@@ -93,12 +93,14 @@ public final class AdminService {
         r.ips.add(p.getIpAddress());
         AdminStore.markDirty();
         AWAITING_GUARD.put(p.getUUID(), now + 20_000);
+        hideVanishedFrom(p);
         // alts by IP
         List<String> alts = alts(p.getStringUUID(), r);
         if (!alts.isEmpty()) staffNote(p.getGameProfile().getName() + " shares an IP or computer with: " + String.join(", ", alts));
     }
 
     public static void onLogout(ServerPlayer p) {
+        VANISHED.remove(p.getUUID());
         AWAITING_GUARD.remove(p.getUUID());
         FROZEN.remove(p.getUUID());
         ESP.remove(p.getUUID());
@@ -122,6 +124,7 @@ public final class AdminService {
             p.connection.disconnect(banMessage(b.reason, b.expires));
             return;
         }
+        try { ModCheck.onHello(p, o); } catch (Throwable t) { AntiCheat.oops(t); }
     }
 
     // ------------------------------------------------------------------ ticking
@@ -155,7 +158,7 @@ public final class AdminService {
             }
             for (UUID id : new ArrayList<>(VANISHED)) {
                 ServerPlayer v = s.getPlayerList().getPlayer(id);
-                if (v != null && !isAdmin(v)) { VANISHED.remove(id); GOD.remove(id); v.setInvisible(false); }
+                if (v != null && !isAdmin(v)) { setVanished(v, false); GOD.remove(id); }
             }
         }
         if (tick % 1200 == 0) {
@@ -184,7 +187,7 @@ public final class AdminService {
         while (RECENT_ALERTS.size() > 150) RECENT_ALERTS.removeLast();
     }
 
-    public static boolean isMuted(ServerPlayer p) { return MUTED.contains(p.getUUID()); }
+    public static boolean isMuted(ServerPlayer p) { return MUTED.contains(p.getUUID()); }   // staff mute (auto-mutes: ChatGuard)
 
     // ------------------------------------------------------------------ actions
 
@@ -194,6 +197,39 @@ public final class AdminService {
         JsonObject c = new JsonObject();
         c.addProperty("t", "close");
         GuardNet.send(p, c);
+    }
+
+    /**
+     * Vanish: invisible, gone from everyone's Tab list, and a fake "left the game" message.
+     * Operators still see vanished staff (they also get a note).
+     */
+    public static void setVanished(ServerPlayer p, boolean on) {
+        if (on == VANISHED.contains(p.getUUID())) return;
+        var list = p.server.getPlayerList();
+        if (on) VANISHED.add(p.getUUID()); else VANISHED.remove(p.getUUID());
+        p.setInvisible(on);
+        Component msg = Component.translatable(on ? "multiplayer.player.left" : "multiplayer.player.joined", p.getDisplayName())
+                .withStyle(ChatFormatting.YELLOW);
+        for (ServerPlayer other : list.getPlayers()) {
+            if (other == p) continue;
+            if (isAdmin(other)) {
+                other.sendSystemMessage(Component.literal("[Staff] " + p.getGameProfile().getName() + (on ? " vanished" : " is visible again"))
+                        .withStyle(ChatFormatting.GRAY));
+                continue;
+            }
+            if (on) other.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket(java.util.List.of(p.getUUID())));
+            else other.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(java.util.List.of(p)));
+            other.sendSystemMessage(msg);
+        }
+        tell(p, on ? "You are vanished: players see you as logged out (not in Tab, invisible)." : "You are visible again.", ChatFormatting.AQUA);
+    }
+
+    /** A new player joined: hide vanished staff from their Tab list. */
+    public static void hideVanishedFrom(ServerPlayer joiner) {
+        if (VANISHED.isEmpty() || isAdmin(joiner)) return;
+        java.util.List<UUID> ids = new ArrayList<>(VANISHED);
+        ids.remove(joiner.getUUID());
+        if (!ids.isEmpty()) joiner.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket(ids));
     }
 
     static void handle(ServerPlayer p, JsonObject o) {
@@ -215,6 +251,15 @@ public final class AdminService {
                 ServerLevel lvl = level(str(o, "dim"));
                 if (lvl != null) teleport(p, lvl, new Vec3(num(o, "x") + 0.5, num(o, "y") + 1, num(o, "z") + 0.5));
             }
+            case "tp_top" -> {
+                int x = (int) num(o, "x"), z = (int) num(o, "z");
+                ServerLevel lvl = level(str(o, "dim"));
+                if (lvl != null) {
+                    lvl.getChunk(x >> 4, z >> 4);
+                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    teleport(p, lvl, new Vec3(x + 0.5, y + 0.1, z + 0.5));
+                }
+            }
             case "freeze" -> {
                 if (t == null) break;
                 if (FROZEN.remove(t.getUUID()) == null) { FROZEN.put(t.getUUID(), t.position()); tell(t, "You have been frozen by staff.", ChatFormatting.RED); }
@@ -223,7 +268,8 @@ public final class AdminService {
             }
             case "mute" -> {
                 if (t == null) break;
-                if (!MUTED.remove(t.getUUID())) { MUTED.add(t.getUUID()); tell(t, "You have been muted by staff.", ChatFormatting.RED); }
+                if (ChatGuard.mutedUntil(t) > System.currentTimeMillis()) { ChatGuard.unmute(t); MUTED.remove(t.getUUID()); tell(t, "You can talk again.", ChatFormatting.GREEN); }
+                else if (!MUTED.remove(t.getUUID())) { MUTED.add(t.getUUID()); tell(t, "You have been muted by staff.", ChatFormatting.RED); }
                 else tell(t, "You can chat again.", ChatFormatting.GREEN);
                 log(p, (MUTED.contains(t.getUUID()) ? "muted " : "unmuted ") + targetName);
             }
@@ -236,6 +282,7 @@ public final class AdminService {
                 if (t == null) break;
                 String reason = orDefault(str(o, "reason"), "Kicked by staff");
                 log(p, "kicked " + targetName + ": " + reason);
+                Areas.excuseLogout(t.getUUID());
                 t.connection.disconnect(Component.literal("Kicked: " + reason));
             }
             case "ban" -> ban(p, o);
@@ -257,12 +304,7 @@ public final class AdminService {
                 ServerPlayer who = t != null ? t : p;
                 if (g != null) who.setGameMode(g);
             }
-            case "vanish" -> {
-                if (!VANISHED.remove(p.getUUID())) VANISHED.add(p.getUUID());
-                boolean v = VANISHED.contains(p.getUUID());
-                p.setInvisible(v);
-                tell(p, v ? "You are vanished: other players cannot see you." : "You are visible again.", ChatFormatting.AQUA);
-            }
+            case "vanish" -> setVanished(p, !VANISHED.contains(p.getUUID()));
             case "god" -> {
                 if (!GOD.remove(p.getUUID())) GOD.add(p.getUUID());
                 tell(p, GOD.contains(p.getUUID()) ? "God mode on." : "God mode off.", ChatFormatting.AQUA);
@@ -300,6 +342,65 @@ public final class AdminService {
             case "base_rename" -> {
                 Base b = BaseTracker.byId(str(o, "id"));
                 if (b != null) { b.label = str(o, "label"); AdminStore.markDirty(); }
+            }
+            // ---- Simple Voice Chat
+            case "voice_join", "voice_leave" -> {
+                String err = com.oppencraft.anticheat.compat.ModCompat.voiceJoin(p, a.equals("voice_leave") ? "" : str(o, "id"));
+                if (err != null) tell(p, err, ChatFormatting.RED);
+                else if (a.equals("voice_join")) log(p, "joined voice group " + str(o, "name"));
+            }
+            // ---- client mods
+            case "mods_view" -> { if (t != null) GuardNet.send(p, ModCheck.view(t)); return; }
+            case "mods_learn" -> {
+                if (t == null || PlayerData.of(t).mods.isEmpty()) break;
+                AdminStore.data.knownMods.clear();
+                for (String[] m : PlayerData.of(t).mods) if (!ModCheck.isCheat(m)) AdminStore.data.knownMods.add(m[0].toLowerCase(java.util.Locale.ROOT));
+                AdminStore.markDirty();
+                log(p, "saved " + targetName + "'s " + AdminStore.data.knownMods.size() + " mods as the modpack list");
+                GuardNet.send(p, ModCheck.view(t));
+            }
+            case "mod_allow", "mod_block", "mod_reset" -> {
+                String id = str(o, "id").toLowerCase(java.util.Locale.ROOT);
+                if (id.isEmpty()) break;
+                AdminStore.data.allowedMods.remove(id);
+                AdminStore.data.blockedMods.remove(id);
+                if (a.equals("mod_allow")) AdminStore.data.allowedMods.add(id);
+                if (a.equals("mod_block")) AdminStore.data.blockedMods.add(id);
+                AdminStore.markDirty();
+                log(p, a.substring(4) + " mod " + id);
+                if (t != null) GuardNet.send(p, ModCheck.view(t));
+            }
+            // ---- protected areas
+            case "report_close" -> Reports.close(p, str(o, "id"));
+            case "lockdown" -> JoinGuard.setLockdown(p.getGameProfile().getName(), JoinGuard.lockdown() ? -1 : (long) num(o, "minutes"));
+            case "lag_clear_items" -> {
+                int n = LagFinder.clearItems(server, str(o, "dim"), (int) num(o, "x"), (int) num(o, "z"));
+                log(p, "removed " + n + " dropped items at " + (int) num(o, "x") + " " + (int) num(o, "z"));
+            }
+            case "lag_refresh" -> LagFinder.snapshot(server, true);
+            case "area_create" -> {
+                AdminStore.Area ar = new AdminStore.Area();
+                ar.id = Long.toString(System.currentTimeMillis(), 36);
+                ar.name = orDefault(str(o, "name"), "Protected area " + (AdminStore.data.areas.size() + 1));
+                ar.dim = p.level().dimension().location().toString();
+                ar.x1 = (int) num(o, "x1"); ar.z1 = (int) num(o, "z1"); ar.x2 = (int) num(o, "x2"); ar.z2 = (int) num(o, "z2");
+                ar.by = p.getGameProfile().getName();
+                ar.created = System.currentTimeMillis();
+                AdminStore.data.areas.add(ar);
+                AdminStore.markDirty();
+                Areas.reload();
+                log(p, "protected area " + ar.name + " " + ar.x1 + "," + ar.z1 + " to " + ar.x2 + "," + ar.z2);
+            }
+            case "area_delete", "area_damage" -> {
+                String id = str(o, "id");
+                for (var it = AdminStore.data.areas.iterator(); it.hasNext(); ) {
+                    AdminStore.Area ar = it.next();
+                    if (!ar.id.equals(id)) continue;
+                    if (a.equals("area_delete")) { it.remove(); log(p, "removed protected area " + ar.name); }
+                    else ar.noDamage = !ar.noDamage;
+                }
+                AdminStore.markDirty();
+                Areas.reload();
             }
             default -> { return; }
         }
@@ -386,7 +487,7 @@ public final class AdminService {
             boolean hit = p.getStringUUID().equals(uuid)
                     || (ips > 0 && r.ips.contains(p.getIpAddress()))
                     || (hwids > 0 && pr.hwids.stream().anyMatch(r.hwids::contains));
-            if (hit) p.connection.disconnect(banMessage(reason, expires == null ? 0 : expires.getTime()));
+            if (hit) { Areas.excuseLogout(p.getUUID()); p.connection.disconnect(banMessage(reason, expires == null ? 0 : expires.getTime())); }
         }
     }
 
@@ -445,13 +546,15 @@ public final class AdminService {
             j.addProperty("mode", p.gameMode.getGameModeForPlayer().getName());
             j.addProperty("warns", r.warns.size());
             j.addProperty("frozen", FROZEN.containsKey(p.getUUID()));
-            j.addProperty("muted", MUTED.contains(p.getUUID()));
+            j.addProperty("muted", MUTED.contains(p.getUUID()) || ChatGuard.mutedUntil(p) > System.currentTimeMillis());
             j.addProperty("op", server.getPlayerList().isOp(p.getGameProfile()));
             j.addProperty("ip", p.getIpAddress());
-            j.addProperty("hwid", r.hwids.isEmpty() ? "-" : r.hwids.iterator().next().substring(0, 12));
+            j.addProperty("hwid", r.hwids.isEmpty() ? "-" : r.hwids.iterator().next().substring(0, Math.min(12, r.hwids.iterator().next().length())));
             j.addProperty("playMinutes", r.playMinutes);
             j.addProperty("firstSeen", r.firstSeen);
             j.addProperty("exempt", PlayerData.of(p).exempt());
+            j.addProperty("mods", ModCheck.summary(p));
+            j.addProperty("combat", Areas.combatSecondsLeft(p));
             JsonObject vl = new JsonObject();
             PlayerData.of(p).vl.forEach((k, v) -> { if (v >= 0.5) vl.addProperty(k, Math.round(v * 10) / 10.0); });
             j.add("vl", vl);
@@ -488,6 +591,25 @@ public final class AdminService {
             ruins.add(j);
         }
         o.add("ruins", ruins);
+
+        JsonArray areas = new JsonArray();
+        for (AdminStore.Area ar : AdminStore.data.areas) {
+            JsonObject j = new JsonObject();
+            j.addProperty("id", ar.id); j.addProperty("name", ar.name); j.addProperty("dim", ar.dim);
+            j.addProperty("x1", Math.min(ar.x1, ar.x2)); j.addProperty("z1", Math.min(ar.z1, ar.z2));
+            j.addProperty("x2", Math.max(ar.x1, ar.x2)); j.addProperty("z2", Math.max(ar.z1, ar.z2));
+            j.addProperty("noDamage", ar.noDamage); j.addProperty("by", ar.by);
+            areas.add(j);
+        }
+        o.add("areas", areas);
+        o.add("voice", com.oppencraft.anticheat.compat.ModCompat.voiceGroups(server));
+        o.addProperty("knownMods", AdminStore.data.knownMods.size());
+        o.add("reports", Reports.json());
+        o.addProperty("openReports", Reports.openCount());
+        o.add("lag", LagFinder.snapshot(server, false));
+        o.addProperty("lockdown", JoinGuard.lockdown());
+        o.addProperty("lockdownUntil", AdminStore.data.lockdownUntil);
+        o.addProperty("adminX", admin.getBlockX()); o.addProperty("adminZ", admin.getBlockZ());
 
         JsonArray alerts = new JsonArray();
         synchronized (AdminService.class) { RECENT_ALERTS.forEach(alerts::add); }
@@ -636,7 +758,7 @@ public final class AdminService {
         p.sendSystemMessage(Component.literal(msg).withStyle(c));
     }
 
-    private static void staffNote(String msg) {
+    public static void staffNote(String msg) {
         if (server == null) return;
         Component c = Component.literal("[Admin] ").withStyle(ChatFormatting.GOLD).append(Component.literal(msg).withStyle(ChatFormatting.GRAY));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (isAdmin(p)) p.sendSystemMessage(c);
@@ -645,6 +767,7 @@ public final class AdminService {
 
     private static void log(ServerPlayer admin, String what) {
         staffNote(admin.getGameProfile().getName() + " " + what);
+        com.oppencraft.anticheat.Alerts.discord("🛡 Staff: " + admin.getGameProfile().getName(), what, 0x2E86C1);
     }
 
     static String duration(long minutes) {

@@ -40,6 +40,8 @@ public final class GuardNet {
 
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar(PROTOCOL);   // not optional: clients without the Guard mod cannot join
+        // test servers only (java -Doppencraft.guardOptional=true): let plain test bots in
+        if (Boolean.getBoolean("oppencraft.guardOptional")) r = r.optional();
         r.playToServer(ToServer.TYPE, ToServer.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer p)) return;
             try {

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.+'
 }
 
-version = '1.0.0'
+version = '1.1.0'
 group = 'com.oppencraft.anticheat'
 base { archivesName = 'oppencraft-anticheat-1.21.1' }
 
@@ -26,7 +26,7 @@ neoForge {
 dependencies {
     // Optional integrations. Only used when these mods are installed on the server.
     // Copy the jars from the server's mods folder into libs/ (see libs/README.txt).
-    compileOnly files('libs/tacz.jar', 'libs/create.jar', 'libs/sable-companion.jar')
+    compileOnly files('libs/tacz.jar', 'libs/create.jar', 'libs/sable-companion.jar', 'libs/voicechat-api.jar')
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

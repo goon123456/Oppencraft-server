@@ -91,7 +91,11 @@ public final class CombatCheck {
     }
 
     public static void onSwing(ServerPlayer p) {
-        PlayerData.of(p).lastSwingTick = p.server.getTickCount();
+        PlayerData d = PlayerData.of(p);
+        long tick = p.server.getTickCount();
+        d.lastSwingTick = tick;
+        // swings while digging are mining (cobblestone generators!), not an AFK input
+        if (d.digPos == null || tick - d.digStartTick > 200) AfkCheck.record(d, "swing");
     }
 
     /** Server tick. */

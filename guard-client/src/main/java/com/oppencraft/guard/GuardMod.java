@@ -79,6 +79,7 @@ public final class GuardMod {
             o.addProperty("a", "hello");
             o.addProperty("hwid", hardwareId());
             o.addProperty("v", VERSION);
+            addClientInfo(o);
             send(o);
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> EspState.clear());
@@ -95,6 +96,31 @@ public final class GuardMod {
             if (mc.screen instanceof AdminScreen s) s.tick2();
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, EspRenderer::render);
+    }
+
+    /** The mod list, resource packs and brightness, so the server can spot cheat / x-ray / fullbright mods. */
+    private static void addClientInfo(JsonObject o) {
+        try {
+            com.google.gson.JsonArray mods = new com.google.gson.JsonArray();
+            for (var m : net.neoforged.fml.ModList.get().getMods()) {
+                com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+                a.add(m.getModId());
+                a.add(m.getVersion().toString());
+                a.add(m.getDisplayName());
+                String file = "";
+                try { file = m.getOwningFile().getFile().getFileName(); } catch (Throwable ignored) {}
+                a.add(file);
+                mods.add(a);
+            }
+            o.add("mods", mods);
+            com.google.gson.JsonArray packs = new com.google.gson.JsonArray();
+            Minecraft mc = Minecraft.getInstance();
+            for (String id : mc.getResourcePackRepository().getSelectedIds()) packs.add(id);
+            o.add("packs", packs);
+            o.addProperty("gamma", mc.options.gamma().get());
+        } catch (Throwable t) {
+            LOG.warn("Could not list client mods", t);
+        }
     }
 
     public static void send(JsonObject o) {
@@ -129,6 +155,7 @@ public final class GuardMod {
                 }
             }
             case "esp" -> EspState.update(o);
+            case "mods" -> { if (mc.screen instanceof AdminScreen s) s.setMods(o); }
             case "close" -> {
                 wantOpenUntil = 0;
                 EspState.clear();

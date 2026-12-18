@@ -12,7 +12,13 @@
     "ServerLevelMixin",
     "FishingHookAccessor",
     "TaczShootMixin",
-    "TrackedEntityMixin"
+    "TrackedEntityMixin",
+    "LevelAreaMixin",
+    "CommandsMixin",
+    "LeaveMessageMixin",
+    "PlayerListLoginMixin",
+    "ConnectionFloodMixin",
+    "LevelTickersAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

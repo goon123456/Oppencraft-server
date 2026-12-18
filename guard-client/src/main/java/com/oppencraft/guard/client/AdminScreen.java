@@ -25,11 +25,13 @@ import com.oppencraft.guard.GuardMod;
 public final class AdminScreen extends Screen {
     private static final int BG = 0xE0101418, PANEL = 0xF01A2027, ROW = 0xFF2A3542, ROWBG = 0xFF1F262E, ROW_SEL = 0xFF2E5A3A, ACCENT = 0xFF3DDC84;
     private static final int TEXT = 0xFFE6E6E6, DIM = 0xFF9AA4AE, RED = 0xFFFF5555, YELLOW = 0xFFFFD25A;
-    private static final String[] TABS = {"Players", "Bases", "Ruins", "Alerts", "Bans", "Tools", "ESP"};
+    private static final String[] TABS = {"Players", "Reports", "Bases", "Ruins", "Areas", "Voice", "Alerts", "Bans", "Lag", "Tools", "ESP"};
 
     // remembered between refreshes and between openings
     private static String tab = "Players";
     private static String ruinFilter = "all";
+    private static JsonObject modsData = new JsonObject();
+    private static String areaName = "", ax1 = "", az1 = "", ax2 = "", az2 = "";
     private static String selected = "";
     private static String reason = "", duration = "1d", broadcast = "", baseLabel = "";
     private static boolean banIp = true, banHwid = true;
@@ -80,7 +82,9 @@ public final class AdminScreen extends Screen {
         int ty = wy + 24;
         for (String t : TABS) {
             final String tt = t;
-            addRenderableWidget(new Flat(wx + 4, ty, side - 4, 18, () -> t, () -> tab.equals(tt) ? 1 : 0, b -> {
+            int open = t.equals("Reports") && data.has("openReports") ? data.get("openReports").getAsInt() : 0;
+            String label = open > 0 ? t + " (" + open + ")" : t;
+            addRenderableWidget(new Flat(wx + 4, ty, side - 4, 18, () -> label, () -> tab.equals(tt) ? 1 : (open > 0 ? 4 : 0), b -> {
                 tab = tt; scroll = 0; rebuildWidgets();
             }));
             ty += 21;
@@ -89,8 +93,13 @@ public final class AdminScreen extends Screen {
 
         switch (tab) {
             case "Players" -> players();
+            case "Reports" -> reports();
+            case "Lag" -> lag();
             case "Bases" -> bases();
             case "Ruins" -> ruins();
+            case "Areas" -> areas();
+            case "Voice" -> voice();
+            case "Mods" -> mods();
             case "Alerts" -> alerts();
             case "Bans" -> bans();
             case "Tools" -> tools();
@@ -143,6 +152,18 @@ public final class AdminScreen extends Screen {
         y += 10;
         JsonArray alts = s.getAsJsonArray("alts");
         if (!alts.isEmpty()) { text(x, y, "Other accounts: " + join(alts), YELLOW); y += 10; }
+        String modSum = s.has("mods") ? s.get("mods").getAsString() : "";
+        long combat = s.has("combat") ? s.get("combat").getAsLong() : 0;
+        text(x, y + 3, (modSum.isEmpty() ? "Mods: not reported" : "Mods: " + modSum)
+                + (combat > 0 ? "   IN COMBAT " + (combat >= 60 ? combat / 60 + "m " : "") + combat % 60 + "s" : ""),
+                modSum.contains("CHEAT") ? RED : modSum.contains("not in pack") || combat > 0 ? YELLOW : DIM);
+        addRenderableWidget(new Flat(x + dw - 70, y, 70, 14, () -> "See mods", () -> 0, b -> {
+            modsData = new JsonObject();
+            tab = "Mods"; scroll = 0;
+            GuardMod.action("mods_view", "uuid", uuid);
+            rebuildWidgets();
+        }));
+        y += 16;
         y += 3;
 
         // action buttons, 4 per row
@@ -298,6 +319,191 @@ public final class AdminScreen extends Screen {
         }
     }
 
+    public void setMods(JsonObject o) {
+        modsData = o;
+        if (tab.equals("Mods")) rebuildWidgets();
+    }
+
+    private void mods() {
+        addRenderableWidget(new Flat(cx, cy, 50, 16, () -> "< Back", () -> 0, b -> { tab = "Players"; scroll = 0; rebuildWidgets(); }));
+        if (!modsData.has("mods")) { text(cx + 58, cy + 4, "Asking the server...", DIM); return; }
+        String uuid = modsData.get("uuid").getAsString();
+        JsonArray ms = modsData.getAsJsonArray("mods");
+        int unusual = 0, cheat = 0;
+        for (var e : ms) {
+            String st = e.getAsJsonObject().get("status").getAsString();
+            if (st.equals("cheat")) cheat++; else if (st.equals("unusual")) unusual++;
+        }
+        text(cx + 58, cy + 4, modsData.get("name").getAsString() + ": " + ms.size() + " mods, " + unusual + " not in the modpack, " + cheat + " cheat",
+                cheat > 0 ? RED : unusual > 0 ? YELLOW : TEXT);
+        addRenderableWidget(new Flat(cx + cw - 150, cy, 150, 16, () -> "Use as the modpack list", () -> 2,
+                b -> GuardMod.action("mods_learn", "uuid", uuid)));
+        int known = modsData.has("known") ? modsData.get("known").getAsInt() : 0;
+        text(cx, cy + 20, known == 0 ? "No modpack list saved yet: open a staff member with the clean modpack and press \"Use as the modpack list\"."
+                : "Modpack list: " + known + " mods. Yellow = not in the modpack, red = cheat (refused at join).", DIM);
+        // cheats and unusual first
+        java.util.List<JsonObject> rows = new java.util.ArrayList<>();
+        for (var e : ms) rows.add(e.getAsJsonObject());
+        rows.sort(java.util.Comparator.comparingInt((JsonObject r) -> switch (r.get("status").getAsString()) {
+            case "cheat" -> 0; case "unusual" -> 1; default -> 2; }).thenComparing(r -> r.get("name").getAsString().toLowerCase()));
+        int rowH = 16, top = cy + 34;
+        int visible = Math.max(1, (ch - 36) / rowH);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, rows.size() - visible)));
+        for (int i = scroll; i < rows.size() && i - scroll < visible; i++) {
+            JsonObject m = rows.get(i);
+            int y = top + (i - scroll) * rowH;
+            String st = m.get("status").getAsString();
+            rect(cx, y, cx + cw, y + rowH - 2, ROWBG);
+            text(cx + 4, y + 3, m.get("name").getAsString() + "  (" + m.get("id").getAsString() + " " + m.get("version").getAsString() + ")",
+                    st.equals("cheat") ? RED : st.equals("unusual") ? YELLOW : TEXT);
+            String id = m.get("id").getAsString();
+            if (!st.equals("ok")) {
+                addRenderableWidget(new Flat(cx + cw - 96, y + 1, 46, 12, () -> "Allow", () -> 2, b -> GuardMod.action("mod_allow", "id", id, "uuid", uuid)));
+            }
+            addRenderableWidget(new Flat(cx + cw - 48, y + 1, 46, 12, () -> st.equals("cheat") ? "Reset" : "Block", () -> 3,
+                    b -> GuardMod.action(st.equals("cheat") ? "mod_reset" : "mod_block", "id", id, "uuid", uuid)));
+        }
+    }
+
+    private void areas() {
+        JsonArray as = arr("areas");
+        int ax = data.has("adminX") ? data.get("adminX").getAsInt() : 0, az = data.has("adminZ") ? data.get("adminZ").getAsInt() : 0;
+        text(cx, cy + 4, "Nobody but operators can change blocks inside (TNT, fire, pistons, machines and mobs included).", DIM);
+        int y = cy + 16;
+        EditBox nb = box(cx, y, 120, areaName, "area name", v -> areaName = v);
+        addRenderableWidget(nb);
+        int bx = cx + 124;
+        addRenderableWidget(box(bx, y, 46, ax1, "x1", v -> ax1 = v));
+        addRenderableWidget(box(bx + 48, y, 46, az1, "z1", v -> az1 = v));
+        addRenderableWidget(new Flat(bx + 96, y, 70, 16, () -> "Corner 1 = me", () -> 0, b -> {
+            ax1 = String.valueOf(ax); az1 = String.valueOf(az); rebuildWidgets(); }));
+        addRenderableWidget(box(bx + 170, y, 46, ax2, "x2", v -> ax2 = v));
+        addRenderableWidget(box(bx + 218, y, 46, az2, "z2", v -> az2 = v));
+        addRenderableWidget(new Flat(bx + 266, y, 70, 16, () -> "Corner 2 = me", () -> 0, b -> {
+            ax2 = String.valueOf(ax); az2 = String.valueOf(az); rebuildWidgets(); }));
+        addRenderableWidget(new Flat(cx + cw - 60, y, 60, 16, () -> "Protect", () -> 2, b -> {
+            try {
+                GuardMod.action("area_create", "name", areaName, "x1", Integer.parseInt(ax1.trim()), "z1", Integer.parseInt(az1.trim()),
+                        "x2", Integer.parseInt(ax2.trim()), "z2", Integer.parseInt(az2.trim()));
+                areaName = ""; ax1 = az1 = ax2 = az2 = "";
+            } catch (NumberFormatException ignored) { }
+        }));
+        y += 22;
+        if (as.isEmpty()) { text(cx, y + 4, "No protected areas yet. Stand at one corner, press Corner 1, walk to the other, press Corner 2, then Protect.", DIM); return; }
+        int rowH = 26;
+        int visible = Math.max(1, (cy + ch - y) / rowH);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, as.size() - visible)));
+        for (int i = scroll; i < as.size() && i - scroll < visible; i++) {
+            JsonObject a = as.get(i).getAsJsonObject();
+            int ry = y + (i - scroll) * rowH;
+            rect(cx, ry, cx + cw, ry + rowH - 3, ROWBG);
+            int w = a.get("x2").getAsInt() - a.get("x1").getAsInt() + 1, h = a.get("z2").getAsInt() - a.get("z1").getAsInt() + 1;
+            text(cx + 4, ry + 2, a.get("name").getAsString(), TEXT);
+            text(cx + 4, ry + 12, a.get("x1").getAsInt() + " " + a.get("z1").getAsInt() + " to " + a.get("x2").getAsInt() + " " + a.get("z2").getAsInt()
+                    + "  (" + w + " x " + h + ")  " + shortDim(a.get("dim").getAsString()) + "  by " + a.get("by").getAsString(), DIM);
+            String id = a.get("id").getAsString();
+            boolean nd = a.get("noDamage").getAsBoolean();
+            addRenderableWidget(new Flat(cx + cw - 214, ry + 3, 110, 17, () -> nd ? "No damage: ON" : "No damage: OFF", () -> nd ? 2 : 0,
+                    b -> GuardMod.action("area_damage", "id", id)));
+            addRenderableWidget(new Flat(cx + cw - 100, ry + 3, 40, 17, () -> "TP", () -> 2, b -> GuardMod.action("tp_top", "dim", a.get("dim").getAsString(),
+                    "x", (a.get("x1").getAsInt() + a.get("x2").getAsInt()) / 2, "z", (a.get("z1").getAsInt() + a.get("z2").getAsInt()) / 2)));
+            addRenderableWidget(new Flat(cx + cw - 56, ry + 3, 52, 17, () -> "Delete", () -> 3, b -> GuardMod.action("area_delete", "id", id)));
+        }
+    }
+
+    private void reports() {
+        JsonArray rs = arr("reports");
+        text(cx, cy + 4, "Players report with /report <player> <reason>. Reports also go to Discord.", DIM);
+        if (rs.isEmpty()) { text(cx, cy + 20, "No reports.", DIM); return; }
+        int rowH = 26, top = cy + 18;
+        int visible = Math.max(1, (ch - 20) / rowH);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, rs.size() - visible)));
+        for (int i = scroll; i < rs.size() && i - scroll < visible; i++) {
+            JsonObject r = rs.get(i).getAsJsonObject();
+            int y = top + (i - scroll) * rowH;
+            boolean open = r.get("open").getAsBoolean();
+            rect(cx, y, cx + cw, y + rowH - 3, open ? 0xFF2E2438 : ROWBG);
+            text(cx + 4, y + 2, ago(r.get("time").getAsLong()) + "   " + r.get("by").getAsString() + " reported " + r.get("target").getAsString()
+                    + (open ? "" : "   (closed by " + r.get("handledBy").getAsString() + ")"), open ? YELLOW : DIM);
+            text(cx + 4, y + 12, cut(r.get("reason").getAsString(), cw - 190), open ? TEXT : DIM);
+            String target = r.get("targetUuid").getAsString(), id = r.get("id").getAsString();
+            addRenderableWidget(new Flat(cx + cw - 182, y + 3, 50, 17, () -> "Player", () -> 0, b -> {
+                selected = target; tab = "Players"; scroll = 0; rebuildWidgets(); }));
+            addRenderableWidget(new Flat(cx + cw - 128, y + 3, 64, 17, () -> "TP (then)", () -> 2, b -> GuardMod.action("tp_pos",
+                    "dim", r.get("dim").getAsString(), "x", r.get("x").getAsInt(), "y", r.get("y").getAsInt(), "z", r.get("z").getAsInt())));
+            addRenderableWidget(new Flat(cx + cw - 60, y + 3, 56, 17, () -> open ? "Done" : "Reopen", () -> open ? 2 : 0,
+                    b -> GuardMod.action("report_close", "id", id)));
+        }
+    }
+
+    private void lag() {
+        JsonObject l = data.has("lag") ? data.getAsJsonObject("lag") : new JsonObject();
+        if (!l.has("mspt")) { text(cx, cy, "No data yet.", DIM); return; }
+        double ms = l.get("mspt").getAsDouble();
+        text(cx, cy + 2, "Server: " + l.get("tps").getAsDouble() + " TPS, " + ms + " ms per tick" + (ms > 50 ? "  (LAGGING)" : ms > 35 ? "  (busy)" : "  (fine)"),
+                ms > 50 ? RED : ms > 35 ? YELLOW : ACCENT);
+        text(cx, cy + 13, l.get("players").getAsInt() + " players, " + l.get("chunks").getAsInt() + " chunks loaded, " + l.get("entityTotal").getAsInt()
+                + " mobs/items (" + l.get("items").getAsInt() + " dropped items), " + l.get("machineTotal").getAsInt() + " machines", DIM);
+        addRenderableWidget(new Flat(cx + cw - 60, cy, 60, 16, () -> "Update", () -> 0, b -> GuardMod.action("lag_refresh")));
+        int half = (cw - 6) / 2;
+        lagList(cx, cy + 30, half, "Most mobs and items", l.getAsJsonArray("entities"), true);
+        lagList(cx + half + 6, cy + 30, half, "Most machines (Create, furnaces, hoppers...)", l.getAsJsonArray("machines"), false);
+        int ty = cy + 30 + 12 + 8 * 19 + 4;
+        text(cx, ty, "Mobs: " + join(l.getAsJsonArray("entityTypes")), DIM);
+        text(cx, ty + 11, "Machines: " + join(l.getAsJsonArray("machineTypes")), DIM);
+    }
+
+    private void lagList(int x, int y, int w, String title, JsonArray list, boolean items) {
+        text(x, y, title, ACCENT);
+        for (int i = 0; i < list.size(); i++) {
+            JsonObject c = list.get(i).getAsJsonObject();
+            int ry = y + 12 + i * 19;
+            rect(x, ry, x + w, ry + 17, ROWBG);
+            String near = c.get("near").getAsString();
+            text(x + 3, ry + 5, c.get("count").getAsInt() + (items && c.get("items").getAsInt() > 0 ? " (" + c.get("items").getAsInt() + " items)" : "")
+                    + "  " + c.get("x").getAsInt() + " " + c.get("z").getAsInt() + (near.isEmpty() ? "" : "  " + near), TEXT);
+            String dim = c.get("dim").getAsString();
+            int bx = c.get("x").getAsInt(), bz = c.get("z").getAsInt();
+            addRenderableWidget(new Flat(x + w - (items ? 70 : 30), ry + 1, 28, 15, () -> "TP", () -> 2, b -> GuardMod.action("tp_top", "dim", dim, "x", bx, "z", bz)));
+            if (items && c.get("items").getAsInt() > 0)
+                addRenderableWidget(new Flat(x + w - 40, ry + 1, 38, 15, () -> "Clear", () -> 3, b -> GuardMod.action("lag_clear_items", "dim", dim, "x", bx, "z", bz)));
+        }
+    }
+
+    private void voice() {
+        JsonObject v = data.has("voice") ? data.getAsJsonObject("voice") : new JsonObject();
+        if (!v.has("installed") || !v.get("installed").getAsBoolean()) {
+            text(cx, cy + 4, "Simple Voice Chat is not installed on this server.", DIM);
+            return;
+        }
+        JsonArray gs = v.getAsJsonArray("groups");
+        text(cx, cy + 4, "Voice chat groups: " + gs.size() + ". Join skips the passcode (staff only).", DIM);
+        addRenderableWidget(new Flat(cx + cw - 90, cy, 90, 16, () -> "Leave my group", () -> 0, b -> GuardMod.action("voice_leave")));
+        if (gs.isEmpty()) { text(cx, cy + 24, "Nobody has made a group.", DIM); return; }
+        int rowH = 26, top = cy + 20;
+        int visible = Math.max(1, (ch - 22) / rowH);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, gs.size() - visible)));
+        for (int i = scroll; i < gs.size() && i - scroll < visible; i++) {
+            JsonObject g = gs.get(i).getAsJsonObject();
+            int y = top + (i - scroll) * rowH;
+            rect(cx, y, cx + cw, y + rowH - 3, ROWBG);
+            boolean locked = g.get("locked").getAsBoolean();
+            text(cx + 4, y + 2, g.get("name").getAsString() + (locked ? "  [passcode]" : "") + "   " + g.get("type").getAsString(), locked ? YELLOW : TEXT);
+            JsonArray m = g.getAsJsonArray("members");
+            text(cx + 4, y + 12, m.isEmpty() ? "empty" : m.size() + " in it: " + join(m), DIM);
+            String id = g.get("id").getAsString(), name = g.get("name").getAsString();
+            addRenderableWidget(new Flat(cx + cw - 54, y + 3, 50, 17, () -> "Join", () -> 2, b -> GuardMod.action("voice_join", "id", id, "name", name)));
+        }
+    }
+
+    private EditBox box(int x, int y, int w, String value, String hint, java.util.function.Consumer<String> set) {
+        EditBox e = new EditBox(font, x, y, w, 16, Component.literal(hint));
+        e.setValue(value);
+        e.setHint(Component.literal(hint));
+        e.setResponder(set);
+        return e;
+    }
+
     private void alerts() {
         JsonArray as = arr("alerts");
         if (as.isEmpty()) { text(cx, cy, "No anticheat warnings since the server started.", DIM); return; }
@@ -354,6 +560,9 @@ public final class AdminScreen extends Screen {
         }
         text(cx, cy + 62, "Server", ACCENT);
         addRenderableWidget(new Flat(cx, cy + 74, bw * 2, bh, () -> "Remove all dropped items (lag)", () -> 3, b -> GuardMod.action("clear_items")));
+        boolean lock = data.has("lockdown") && data.get("lockdown").getAsBoolean();
+        addRenderableWidget(new Flat(cx + bw * 2 + 6, cy + 74, bw * 2 - 3, bh, () -> lock ? "LOCKDOWN ON (click to end)" : "Lockdown: only old players join",
+                () -> lock ? 3 : 0, b -> GuardMod.action("lockdown", "minutes", 0)));
         EditBox bb = new EditBox(font, cx, cy + 98, cw - 70, 18, Component.literal("Message"));
         bb.setMaxLength(256);
         bb.setHint(Component.literal("message to everyone"));
@@ -364,6 +573,8 @@ public final class AdminScreen extends Screen {
             GuardMod.action("broadcast", "msg", broadcast); broadcast = ""; rebuildWidgets();
         }));
         text(cx, cy + 126, "Keys: Right Shift opens this panel (change it in Controls). /admin works too.", DIM);
+        text(cx, cy + 140, "Commands: /inspect (click blocks to see who changed them), /lookup <player> [hours],", DIM);
+        text(cx, cy + 151, "/sc <message> or /sc (staff chat), /vanish, /lockdown on [minutes] | off.", DIM);
     }
 
     private void esp() {
@@ -501,7 +712,7 @@ public final class AdminScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int st = style.get();
-            int base = switch (st) { case 1 -> ROW_SEL; case 2 -> 0xFF245C3A; case 3 -> 0xFF6A2222; default -> ROW; };
+            int base = switch (st) { case 1 -> ROW_SEL; case 2 -> 0xFF245C3A; case 3 -> 0xFF6A2222; case 4 -> 0xFF5A3A6A; default -> ROW; };
             int col = isHoveredOrFocused() ? brighten(base) : base;
             g.fill(getX(), getY(), getX() + width, getY() + height, col);
             if (st == 1) g.fill(getX(), getY(), getX() + 2, getY() + height, ACCENT);

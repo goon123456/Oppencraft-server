@@ -41,6 +41,7 @@ public final class PacketFilter {
                 double v = Math.sqrt(m.getXa() * m.getXa() + m.getYa() * m.getYa() + m.getZa() * m.getZa());
                 PlayerData d = PlayerData.of(p);
                 d.velocityGraceTicks = Math.max(d.velocityGraceTicks, (int) Math.min(160, 20 + v * 40));
+                com.oppencraft.anticheat.check.VelocityCheck.onKnockback(p, m.getXa(), m.getYa(), m.getZa());
             }
             return false;
         }

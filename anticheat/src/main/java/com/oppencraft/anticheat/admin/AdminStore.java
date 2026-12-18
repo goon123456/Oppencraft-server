@@ -58,6 +58,29 @@ public final class AdminStore {
         public List<HwidBan> hwidBans = new ArrayList<>();
         public List<Base> bases = new ArrayList<>();
         public Map<String, Cell> cells = new LinkedHashMap<>();
+        public Set<String> knownMods = new java.util.TreeSet<>();     // the modpack's mods (saved from a staff member's game)
+        public Set<String> allowedMods = new java.util.TreeSet<>();   // extra mods staff allowed
+        public Set<String> blockedMods = new java.util.TreeSet<>();   // extra mods staff blocked
+        public List<Area> areas = new ArrayList<>();
+        public List<Report> reports = new ArrayList<>();
+        public long lockdownUntil;          // 0 = off, Long.MAX_VALUE = until staff turn it off
+    }
+
+    /** A protected area: a rectangle from the bottom of the world to the sky. */
+    public static final class Report {
+        public String id, by, byUuid, target, targetUuid, reason, dim, handledBy = "";
+        public int x, y, z;
+        public long time, handled;      // handled 0 = still open
+    }
+
+    public static final class Area {
+        public String id, name, dim, by;
+        public int x1, z1, x2, z2;
+        public boolean noDamage = true;   // players and mobs inside take no damage
+        public long created;
+        public boolean contains(String d, double x, double z) {
+            return dim.equals(d) && x >= Math.min(x1, x2) && x < Math.max(x1, x2) + 1 && z >= Math.min(z1, z2) && z < Math.max(z1, z2) + 1;
+        }
     }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -84,6 +107,12 @@ public final class AdminStore {
         if (data.hwidBans == null) data.hwidBans = new ArrayList<>();
         if (data.bases == null) data.bases = new ArrayList<>();
         if (data.cells == null) data.cells = new LinkedHashMap<>();
+        if (data.knownMods == null) data.knownMods = new java.util.TreeSet<>();
+        if (data.allowedMods == null) data.allowedMods = new java.util.TreeSet<>();
+        if (data.blockedMods == null) data.blockedMods = new java.util.TreeSet<>();
+        if (data.areas == null) data.areas = new ArrayList<>();
+        if (data.reports == null) data.reports = new ArrayList<>();
+        Areas.reload();
     }
 
     public static void markDirty() { dirty = true; }

@@ -173,6 +173,45 @@ public final class Alerts {
         }
     }
 
+    /** A plain Discord message (staff actions, reports, combat logs, raids). Also written to the alert log. */
+    public static void discord(String title, String text, int color) {
+        var hooks = ACConfig.WEBHOOK_URLS.get();
+        String line = LocalDateTime.now().format(TS) + " " + title + ": " + text;
+        IO.execute(() -> {
+            try {
+                Path logs = Path.of("logs");
+                Files.createDirectories(logs);
+                Files.writeString(logs.resolve("oppencraft-anticheat.log"), line + "\n", StandardCharsets.UTF_8,
+                        StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            } catch (IOException ignored) { }
+            for (String url : hooks) {
+                if (url == null || url.isBlank()) continue;
+                JsonObject embed = new JsonObject();
+                embed.addProperty("title", title);
+                embed.addProperty("description", text.isEmpty() ? "-" : text);
+                embed.addProperty("color", color);
+                embed.addProperty("timestamp", Instant.now().toString());
+                JsonObject body = new JsonObject();
+                body.addProperty("username", ACConfig.SERVER_NAME.get() + " Staff");
+                com.google.gson.JsonArray embeds = new com.google.gson.JsonArray();
+                embeds.add(embed);
+                body.add("embeds", embeds);
+                JsonObject mentions = new JsonObject();
+                mentions.add("parse", new com.google.gson.JsonArray());
+                body.add("allowed_mentions", mentions);
+                try {
+                    HttpRequest req = HttpRequest.newBuilder(URI.create(url.trim())).timeout(Duration.ofSeconds(10))
+                            .header("Content-Type", "application/json").header("User-Agent", "OppencraftAnticheat/1.0")
+                            .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+                    HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+                    if (res.statusCode() == 429) { Thread.sleep(2000); HTTP.send(req, HttpResponse.BodyHandlers.discarding()); }
+                } catch (Exception e) {
+                    AntiCheat.LOG.warn("Webhook failed: {}", e.toString());
+                }
+            }
+        });
+    }
+
     private static JsonObject field(String name, String value) {
         JsonObject f = new JsonObject();
         f.addProperty("name", name);

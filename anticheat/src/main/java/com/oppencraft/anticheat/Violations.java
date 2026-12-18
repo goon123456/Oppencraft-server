@@ -19,7 +19,27 @@ public final class Violations {
                 Alerts.violation(player, check, v, detail);
             }
         }
+        if (v >= ACConfig.KICK_VL.get()) maybeKick(player, check, v, detail);
         return v;
+    }
+
+    /** "Kick when sure": a check that reached the kick level removes the player (never bans). */
+    public static void maybeKick(ServerPlayer player, String check, double v, String detail) {
+        if (!ACConfig.AUTO_KICK.get() || !ACConfig.KICK_CHECKS.get().contains(check)) return;
+        PlayerData d = PlayerData.of(player);
+        if (d.kicking) return;
+        d.kicking = true;
+        Alerts.notice(player, "AUTO-KICKED (" + check + ")", String.format("reached %.0f points: %s", v, detail));
+        player.server.execute(() -> {
+            if (!player.hasDisconnected()) player.connection.disconnect(net.minecraft.network.chat.Component.literal(
+                    "Kicked by the anticheat (" + check + ").\nIf you were not cheating, rejoin; staff have been told."));
+        });
+    }
+
+    /** Immediate kick for something certain (e.g. a cheat mod), regardless of points. */
+    public static void kickNow(ServerPlayer player, String check, String detail) {
+        PlayerData.of(player).vl.put(check, ACConfig.KICK_VL.get());
+        maybeKick(player, check, ACConfig.KICK_VL.get(), detail);
     }
 
     public static double get(ServerPlayer player, String check) {
