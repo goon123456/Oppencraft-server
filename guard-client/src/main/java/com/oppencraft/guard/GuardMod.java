@@ -46,7 +46,7 @@ import com.oppencraft.guard.client.EspState;
 @Mod(value = GuardMod.MODID, dist = Dist.CLIENT)
 public final class GuardMod {
     public static final String MODID = "oppencraft_guard";
-    public static final String VERSION = "1.1.1";
+    public static final String VERSION = "1.1.2";
     public static final Logger LOG = LoggerFactory.getLogger("OppencraftGuard");
     private static final StreamCodec<ByteBuf, String> BIG_STRING = ByteBufCodecs.stringUtf8(1 << 20);
 
@@ -157,6 +157,7 @@ public final class GuardMod {
             }
             case "esp" -> EspState.update(o);
             case "mods" -> { if (mc.screen instanceof AdminScreen s) s.setMods(o); }
+            case "profile" -> { if (mc.screen instanceof AdminScreen s) s.setProfile(o); }
             case "close" -> {
                 wantOpenUntil = 0;
                 EspState.clear();

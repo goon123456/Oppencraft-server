@@ -96,7 +96,7 @@ async function joinTry(name) {
   // ---------- panel data (Reports + Lag pages)
   let panel = null
   dev._client.on('custom_payload', p => { if (p.channel !== 'oppencraft_guard:s2c') return; let i = 0; while (p.data[i] & 0x80) i++; try { const o = JSON.parse(p.data.slice(i + 1).toString()); if (o.t === 'panel') panel = o } catch (e) {} })
-  guard(dev, { a: 'hello', hwid: 'dev-computer-0001', v: '1.1.0', mods: [], packs: [], gamma: 0.5 }); guard(dev, { a: 'refresh' }); await sleep(1500)
+  guard(dev, { a: 'hello', hwid: 'dev-computer-0001', v: '1.1.2', mods: [], packs: [], gamma: 0.5 }); guard(dev, { a: 'refresh' }); await sleep(1500)
   record('Panel: Reports page has the report', panel && panel.reports.some(r => r.target === 'Dev' && r.open) && panel.openReports >= 1, panel ? panel.openReports + ' open' : 'no panel')
   record('Panel: Lag page has TPS and top chunks', panel && panel.lag && panel.lag.tps > 0 && Array.isArray(panel.lag.machines), panel ? JSON.stringify(panel.lag).slice(0, 150) : 'no panel')
   if (panel) { const id = panel.reports.find(r => r.target === 'Dev').id; guard(dev, { a: 'report_close', id }); await sleep(800); guard(dev, { a: 'refresh' }); await sleep(1000)

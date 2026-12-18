@@ -27,6 +27,9 @@ public final class AdminEvents {
     public static void register(IEventBus bus) {
         Areas.register(bus);
         BlockLog.register(bus);
+        InvSee.register(bus);
+        DeathLog.register(bus);
+        ChatLog.register(bus);
         bus.addListener(RegisterCommandsEvent.class, e -> {
             Reports.commands(e); StaffChat.commands(e); JoinGuard.commands(e); BlockLog.commands(e);
         });

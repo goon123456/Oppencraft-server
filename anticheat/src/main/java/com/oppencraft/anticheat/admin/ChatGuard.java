@@ -44,6 +44,11 @@ public final class ChatGuard {
         return s == null ? 0 : s.mutedUntil;
     }
 
+    /** Staff mute with an end time. */
+    public static void muteFor(ServerPlayer p, long minutes) {
+        st(p).mutedUntil = System.currentTimeMillis() + minutes * 60_000L;
+    }
+
     public static void unmute(ServerPlayer p) {
         State s = STATE.get(p.getUUID());
         if (s != null) { s.mutedUntil = 0; s.strikes.clear(); }
@@ -157,6 +162,7 @@ public final class ChatGuard {
         p.sendSystemMessage(Component.literal("You were muted for " + min + " minutes for breaking the chat rules (" + why + ").")
                 .withStyle(ChatFormatting.RED));
         String name = p.getGameProfile().getName();
+        AdminService.history(p.getStringUUID(), name, "mute", "auto, " + min + " min for " + why, "chat filter");
         AdminService.staffNote(name + " was auto-muted for " + min + " min (" + why + "). Last message: " + cut(msg));
         Alerts.discord("🔇 Auto-mute: " + name, min + " minutes for " + why + ".\nLast message: " + cut(msg), 0x95A5A6);
     }

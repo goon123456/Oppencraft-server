@@ -31,7 +31,12 @@ public final class AdminStore {
         public List<Warn> warns = new ArrayList<>();
         public long firstSeen, lastSeen;
         public long playMinutes;
+        public List<Note> notes = new ArrayList<>();        // staff notes about this player
+        public List<Event> history = new ArrayList<>();     // warns, kicks, bans, mutes (newest last)
     }
+
+    public static final class Note { public String text, by; public long time; }
+    public static final class Event { public String type, reason, by; public long time; }
 
     public static final class HwidBan {
         public String hwid, name, uuid, reason, by;

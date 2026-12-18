@@ -30,6 +30,8 @@ public final class Violations {
         if (d.kicking) return;
         d.kicking = true;
         Alerts.notice(player, "AUTO-KICKED (" + check + ")", String.format("reached %.0f points: %s", v, detail));
+        com.oppencraft.anticheat.admin.AdminService.history(player.getStringUUID(), player.getGameProfile().getName(), "kick",
+                "anticheat: " + check + " - " + detail, "anticheat");
         player.server.execute(() -> {
             if (!player.hasDisconnected()) player.connection.disconnect(net.minecraft.network.chat.Component.literal(
                     "Kicked by the anticheat (" + check + ").\nIf you were not cheating, rejoin; staff have been told."));

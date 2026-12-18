@@ -272,10 +272,24 @@ public final class AdminService {
             }
             case "mute" -> {
                 if (t == null) break;
-                if (ChatGuard.mutedUntil(t) > System.currentTimeMillis()) { ChatGuard.unmute(t); MUTED.remove(t.getUUID()); tell(t, "You can talk again.", ChatFormatting.GREEN); }
-                else if (!MUTED.remove(t.getUUID())) { MUTED.add(t.getUUID()); tell(t, "You have been muted by staff.", ChatFormatting.RED); }
-                else tell(t, "You can chat again.", ChatFormatting.GREEN);
-                log(p, (MUTED.contains(t.getUUID()) ? "muted " : "unmuted ") + targetName);
+                String by = p.getGameProfile().getName(), why = str(o, "reason");
+                long minutes = (long) num(o, "minutes");
+                if (ChatGuard.mutedUntil(t) > System.currentTimeMillis() || MUTED.contains(t.getUUID())) {
+                    ChatGuard.unmute(t); MUTED.remove(t.getUUID());
+                    tell(t, "You can chat again.", ChatFormatting.GREEN);
+                    log(p, "unmuted " + targetName);
+                    history(t.getStringUUID(), targetName, "unmute", "", by);
+                } else if (minutes > 0) {
+                    ChatGuard.muteFor(t, minutes);
+                    tell(t, "You have been muted by staff for " + duration(minutes) + (why.isEmpty() ? "." : ": " + why), ChatFormatting.RED);
+                    log(p, "muted " + targetName + " for " + duration(minutes) + (why.isEmpty() ? "" : ": " + why));
+                    history(t.getStringUUID(), targetName, "mute", duration(minutes) + (why.isEmpty() ? "" : ": " + why), by);
+                } else {
+                    MUTED.add(t.getUUID());
+                    tell(t, "You have been muted by staff" + (why.isEmpty() ? "." : ": " + why), ChatFormatting.RED);
+                    log(p, "muted " + targetName + (why.isEmpty() ? "" : ": " + why));
+                    history(t.getStringUUID(), targetName, "mute", "until unmuted" + (why.isEmpty() ? "" : ": " + why), by);
+                }
             }
             case "warn" -> warn(p, o);
             case "clear_warns" -> {
@@ -286,6 +300,7 @@ public final class AdminService {
                 if (t == null) break;
                 String reason = orDefault(str(o, "reason"), "Kicked by staff");
                 log(p, "kicked " + targetName + ": " + reason);
+                history(t.getStringUUID(), targetName, "kick", reason, p.getGameProfile().getName());
                 Areas.excuseLogout(t.getUUID());
                 t.connection.disconnect(Component.literal("Kicked: " + reason));
             }
@@ -375,6 +390,38 @@ public final class AdminService {
                 if (t != null) GuardNet.send(p, ModCheck.view(t));
             }
             // ---- protected areas
+            case "find" -> { GuardNet.send(p, find(str(o, "q"))); return; }
+            case "profile" -> { GuardNet.send(p, profile(p, str(o, "uuid"), str(o, "name"))); return; }
+            case "note_add" -> {
+                PlayerRec r = recordFor(o);
+                String text = str(o, "text").trim();
+                if (r == null || text.isEmpty()) break;
+                AdminStore.Note n = new AdminStore.Note();
+                n.text = text.length() > 300 ? text.substring(0, 300) : text; n.by = p.getGameProfile().getName(); n.time = System.currentTimeMillis();
+                if (r.notes == null) r.notes = new ArrayList<>();
+                r.notes.add(n);
+                AdminStore.markDirty();
+                staffNote(n.by + " added a note to " + r.name + ": " + n.text);
+                GuardNet.send(p, profile(p, str(o, "uuid"), r.name)); return;
+            }
+            case "note_del" -> {
+                PlayerRec r = recordFor(o);
+                int i = (int) num(o, "index");
+                if (r == null || r.notes == null || i < 0 || i >= r.notes.size()) break;
+                r.notes.remove(i);
+                AdminStore.markDirty();
+                GuardNet.send(p, profile(p, str(o, "uuid"), r.name)); return;
+            }
+            case "inv_offline" -> {
+                PlayerRec r = recordFor(o);
+                if (r == null) break;
+                InvSee.openOffline(p, uuidOf(r), r.name, o.has("ender") && o.get("ender").getAsBoolean());
+                return;
+            }
+            case "death_restore" -> {
+                DeathLog.restore(p, str(o, "uuid"), str(o, "id"));
+                GuardNet.send(p, profile(p, str(o, "uuid"), "")); return;
+            }
             case "report_close" -> Reports.close(p, str(o, "id"));
             case "lockdown" -> JoinGuard.setLockdown(p.getGameProfile().getName(), JoinGuard.lockdown() ? -1 : (long) num(o, "minutes"));
             case "lag_clear_items" -> {
@@ -420,6 +467,7 @@ public final class AdminService {
         w.reason = reason; w.by = admin.getGameProfile().getName(); w.time = System.currentTimeMillis();
         r.warns.add(w);
         AdminStore.markDirty();
+        for (var en : AdminStore.data.players.entrySet()) if (en.getValue() == r) history(en.getKey(), r.name, "warn", reason, w.by);
         int limit = ACConfig.WARN_LIMIT.get();
         int count = r.warns.size();
         log(admin, "warned " + r.name + " (" + count + (limit > 0 ? "/" + limit : "") + "): " + reason);
@@ -445,6 +493,17 @@ public final class AdminService {
             r.warns.clear();
             ban(admin, b);
         }
+    }
+
+    /** Adds a line to a player's punishment history (shown on their profile). */
+    public static void history(String uuid, String name, String type, String reason, String by) {
+        PlayerRec r = AdminStore.player(uuid, name);
+        if (r.history == null) r.history = new ArrayList<>();
+        AdminStore.Event e = new AdminStore.Event();
+        e.type = type; e.reason = reason == null ? "" : reason; e.by = by; e.time = System.currentTimeMillis();
+        r.history.add(e);
+        while (r.history.size() > 60) r.history.remove(0);
+        AdminStore.markDirty();
     }
 
     private static void pruneWarns(PlayerRec r) {
@@ -482,6 +541,7 @@ public final class AdminService {
                 hwids++;
             }
         }
+        history(uuid, name, "ban", (expires == null ? "permanent: " : duration(minutes) + ": ") + reason, by);
         AdminStore.markDirty();
         log(admin, "banned " + name + (expires == null ? " permanently" : " for " + duration(minutes)) + " (" + ips + " IP, " + hwids
                 + " computer): " + reason);
@@ -508,6 +568,7 @@ public final class AdminService {
         } else {
             AdminStore.data.hwidBans.removeIf(h -> name.equalsIgnoreCase(h.name));
         }
+        if (uuid != null) history(uuid, r.name, "unban", "", admin.getGameProfile().getName());
         AdminStore.markDirty();
         log(admin, "unbanned " + name);
     }
@@ -609,6 +670,7 @@ public final class AdminService {
         o.add("voice", com.oppencraft.anticheat.compat.ModCompat.voiceGroups(server));
         o.addProperty("knownMods", AdminStore.data.knownMods.size());
         o.add("reports", Reports.json());
+        o.add("chat", ChatLog.json(150));
         o.addProperty("openReports", Reports.openCount());
         o.add("lag", LagFinder.snapshot(server, false));
         o.addProperty("lockdown", JoinGuard.lockdown());
@@ -768,6 +830,67 @@ public final class AdminService {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (isAdmin(p)) p.sendSystemMessage(c);
         AntiCheat.LOG.info("[Admin] {}", msg);
     }
+
+    private static String uuidOf(PlayerRec r) {
+        for (var e : AdminStore.data.players.entrySet()) if (e.getValue() == r) return e.getKey();
+        return "";
+    }
+
+    /** Search every player who ever joined (names containing the text). One exact match opens the profile. */
+    private static JsonObject find(String q) {
+        q = q.trim().toLowerCase(java.util.Locale.ROOT);
+        JsonObject o = new JsonObject();
+        o.addProperty("t", "profile");
+        JsonArray m = new JsonArray();
+        if (q.length() >= 2) {
+            List<Map.Entry<String, PlayerRec>> hits = new ArrayList<>();
+            for (var e : AdminStore.data.players.entrySet()) if (e.getValue().name != null && e.getValue().name.toLowerCase(java.util.Locale.ROOT).contains(q)) hits.add(e);
+            hits.sort(Comparator.comparingLong((Map.Entry<String, PlayerRec> e) -> e.getValue().lastSeen).reversed());
+            for (var e : hits) {
+                if (e.getValue().name.equalsIgnoreCase(q)) return profile(null, e.getKey(), "");
+                if (m.size() < 24) { JsonObject j = new JsonObject(); j.addProperty("uuid", e.getKey()); j.addProperty("name", e.getValue().name);
+                    j.addProperty("lastSeen", e.getValue().lastSeen); j.addProperty("online", server.getPlayerList().getPlayer(UUID.fromString(e.getKey())) != null); m.add(j); }
+            }
+        }
+        o.add("matches", m);
+        o.addProperty("query", q);
+        return o;
+    }
+
+    /** Everything staff need about one player, online or not. */
+    static JsonObject profile(ServerPlayer admin, String uuid, String name) {
+        JsonObject o = new JsonObject();
+        o.addProperty("t", "profile");
+        if (uuid.isEmpty()) for (var e : AdminStore.data.players.entrySet()) if (name.equalsIgnoreCase(e.getValue().name)) uuid = e.getKey();
+        PlayerRec r = AdminStore.data.players.get(uuid);
+        if (r == null) { o.add("matches", new JsonArray()); o.addProperty("query", name); return o; }
+        pruneWarns(r);
+        ServerPlayer online = server.getPlayerList().getPlayer(UUID.fromString(uuid));
+        o.addProperty("uuid", uuid); o.addProperty("name", r.name); o.addProperty("online", online != null);
+        o.addProperty("firstSeen", r.firstSeen); o.addProperty("lastSeen", r.lastSeen); o.addProperty("playMinutes", r.playMinutes);
+        o.addProperty("ips", r.ips.size()); o.addProperty("computers", r.hwids.size());
+        GameProfile gp = new GameProfile(UUID.fromString(uuid), r.name);
+        UserBanListEntry ban = server.getPlayerList().getBans().get(gp);
+        o.addProperty("banned", ban != null ? ban.getReason() + (ban.getExpires() == null ? " (permanent)" : " (until " + ban.getExpires() + ")") : "");
+        JsonArray alts = new JsonArray(); for (String a : alts(uuid, r)) alts.add(a); o.add("alts", alts);
+        JsonArray warns = new JsonArray(); for (Warn w : r.warns) warns.add(w.reason + " (by " + w.by + ")"); o.add("warns", warns);
+        JsonArray hist = new JsonArray();
+        if (r.history != null) for (int i = r.history.size() - 1; i >= 0 && hist.size() < 20; i--) {
+            AdminStore.Event e = r.history.get(i);
+            JsonObject j = new JsonObject(); j.addProperty("type", e.type); j.addProperty("reason", e.reason); j.addProperty("by", e.by); j.addProperty("time", e.time); hist.add(j);
+        }
+        o.add("history", hist);
+        JsonArray notes = new JsonArray();
+        if (r.notes != null) for (AdminStore.Note n : r.notes) { JsonObject j = new JsonObject(); j.addProperty("text", n.text); j.addProperty("by", n.by); j.addProperty("time", n.time); notes.add(j); }
+        o.add("notes", notes);
+        int against = 0, made = 0;
+        for (AdminStore.Report rep : AdminStore.data.reports) { if (uuid.equals(rep.targetUuid)) against++; if (uuid.equals(rep.byUuid)) made++; }
+        o.addProperty("reportsAgainst", against); o.addProperty("reportsMade", made);
+        o.add("deaths", DeathLog.json(server, uuid));
+        return o;
+    }
+
+    public static void staffLog(ServerPlayer admin, String what) { log(admin, what); }
 
     private static void log(ServerPlayer admin, String what) {
         staffNote(admin.getGameProfile().getName() + " " + what);

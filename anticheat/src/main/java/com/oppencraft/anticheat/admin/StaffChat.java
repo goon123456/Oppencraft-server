@@ -54,5 +54,7 @@ public final class StaffChat {
         AntiCheat.LOG.info("[Staff chat] {}: {}", from.getGameProfile().getName(), msg);
     }
 
+    public static boolean isOn(ServerPlayer p) { return TOGGLED.contains(p.getUUID()); }
+
     public static void forget(ServerPlayer p) { TOGGLED.remove(p.getUUID()); }
 }
