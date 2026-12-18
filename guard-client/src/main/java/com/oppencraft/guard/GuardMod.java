@@ -46,7 +46,7 @@ import com.oppencraft.guard.client.EspState;
 @Mod(value = GuardMod.MODID, dist = Dist.CLIENT)
 public final class GuardMod {
     public static final String MODID = "oppencraft_guard";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.1";
     public static final Logger LOG = LoggerFactory.getLogger("OppencraftGuard");
     private static final StreamCodec<ByteBuf, String> BIG_STRING = ByteBufCodecs.stringUtf8(1 << 20);
 
@@ -94,6 +94,7 @@ public final class GuardMod {
                 }
             }
             if (mc.screen instanceof AdminScreen s) s.tick2();
+            limitDebugTools(mc);
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, EspRenderer::render);
     }
@@ -194,5 +195,18 @@ public final class GuardMod {
             LOG.warn("Could not read hardware id", e);
             return "unknown";
         }
+    }
+
+    /**
+     * On servers, hitboxes (F3+B) and the debug pie chart (Shift+F3) only work in creative mode:
+     * they show where hidden players and mobs are. Turned straight back off otherwise.
+     */
+    private static void limitDebugTools(Minecraft mc) {
+        if (mc.player == null || mc.hasSingleplayerServer() || mc.player.isCreative()) return;
+        boolean blocked = false;
+        if (mc.getEntityRenderDispatcher().shouldRenderHitBoxes()) { mc.getEntityRenderDispatcher().setRenderHitBoxes(false); blocked = true; }
+        if (mc.getDebugOverlay().showProfilerChart()) { mc.getDebugOverlay().toggleProfilerChart(); blocked = true; }
+        if (blocked) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Hitboxes and the pie chart only work in creative mode on this server.")
+                .withStyle(net.minecraft.ChatFormatting.RED), true);
     }
 }

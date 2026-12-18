@@ -111,6 +111,10 @@ public final class AdminService {
 
     private static void hello(ServerPlayer p, JsonObject o) {
         AWAITING_GUARD.remove(p.getUUID());
+        if (ACConfig.REQUIRE_GUARD.get() && olderThan(str(o, "v"), MIN_GUARD)) {
+            p.connection.disconnect(Component.literal("Your Oppencraft modpack is out of date.\nPlease update it (re-import the newest pack) and join again."));
+            return;
+        }
         String hwid = str(o, "hwid");
         if (hwid.isEmpty()) return;
         PlayerRec r = AdminStore.player(p.getStringUUID(), p.getGameProfile().getName());
@@ -782,6 +786,22 @@ public final class AdminService {
 
     private static double num(JsonObject o, String k) {
         try { return o.has(k) ? o.get(k).getAsDouble() : 0; } catch (Exception e) { return 0; }
+    }
+
+    /** Oldest Oppencraft Guard version allowed to join (1.1.1: hitboxes / pie chart limited to creative). */
+    private static final String MIN_GUARD = "1.1.1";
+
+    static boolean olderThan(String v, String min) {
+        String[] a = v.split("\\."), b = min.split("\\.");
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            int x = i < a.length ? parseInt(a[i]) : 0, y = i < b.length ? parseInt(b[i]) : 0;
+            if (x != y) return x < y;
+        }
+        return false;
+    }
+
+    private static int parseInt(String s) {
+        try { return Integer.parseInt(s.replaceAll("[^0-9]", "")); } catch (NumberFormatException e) { return 0; }
     }
 
     private static String orDefault(String s, String d) { return s == null || s.isBlank() ? d : s; }
